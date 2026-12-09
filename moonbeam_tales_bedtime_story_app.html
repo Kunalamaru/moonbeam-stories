@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Moonbeam Tales" />
+  <meta name="description" content="Zero-blue-light, pure-silence 10-minute bedtime story PWA for children." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Cpath d='M42 36a14 14 0 1 1-16-20 11 11 0 0 0 16 20z' fill='%23e8b87d'/%3E%3Ccircle cx='44' cy='22' r='3' fill='%23c88a4b'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23000000'/%3E%3Cpath d='M118 102a40 40 0 1 1-46-58 32 32 0 0 0 46 58z' fill='%23e8b87d'/%3E%3Ccircle cx='124' cy='62' r='8' fill='%23c88a4b'/%3E%3C/svg%3E" />
+  <title>Moonbeam Tales — Zero-Blue-Light Bedtime Ritual</title>
+  <style>
+    :root {
+      --oled: #000000;
+      --card: #0d0a07;
+      --card-up: #16110c;
+      --card-hi: #211810;
+      --border: #2a1e12;
+      --border-hi: #4a3118;
+      --amber: #e8b87d;
+      --amber-mid: #c88a4b;
+      --amber-dim: #8f5c2c;
+      --amber-faint: #5c3818;
+      --btn-bg: #2e1d0d;
+      --btn-hover: #3f2813;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-display: "Trebuchet MS", "Segoe UI", -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--oled); color: var(--amber);
+      font-family: var(--font-sans); min-height: 100vh; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 600; color: var(--amber); }
+    p { margin: 0; }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    .hidden { display: none !important; }
+
+    #ambientStarCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .app-shell { position: relative; z-index: 2; max-width: 740px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding: 0 14px 92px; }
+
+    .top-header {
+      position: sticky; top: 0; z-index: 30; background: rgba(0,0,0,0.96);
+      border-bottom: 1px solid var(--border); padding: 12px 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 50%; background: var(--card-up); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-title { font-size: 17px; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--amber-dim); line-height: 1.2; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .timer-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--amber-mid); }
+    .timer-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber-faint); }
+    .timer-dot.active { background: var(--amber); }
+    .icon-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); color: var(--amber-dim); display: inline-flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .icon-btn:hover { background: var(--card-up); color: var(--amber); border-color: var(--border-hi); }
+
+    .offline-bar { margin-top: 10px; padding: 7px 12px; border-radius: 999px; background: var(--card-up); border: 1px solid var(--border-hi); color: var(--amber-mid); font-size: 11px; text-align: center; }
+    .notice-box { padding: 10px 12px; border-radius: var(--radius-sm); background: #1a1108; border: 1px solid var(--border-hi); color: var(--amber-mid); font-size: 11px; line-height: 1.45; }
+
+    .toast-wrap { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 95; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
+    .toast-wrap.show { opacity: 1; }
+    .toast-pill { padding: 8px 16px; border-radius: 999px; background: var(--card-up); border: 1px solid var(--border-hi); color: var(--amber); font-size: 12px; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,0.85); }
+
+    .main-area { flex: 1; padding-top: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .card-up { background: var(--card-up); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--card-up); border: 1px solid var(--border); color: var(--amber-dim); }
+    .badge.warm { color: var(--amber-mid); border-color: var(--border-hi); }
+    .badge.family { color: var(--amber); background: #26180b; border-color: var(--amber-dim); }
+
+    .story-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .story-title { font-size: 21px; line-height: 1.25; margin-top: 6px; }
+    .fav-btn { width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; background: var(--card-up); border: 1px solid var(--border); color: var(--amber-dim); display: flex; align-items: center; justify-content: center; }
+    .fav-btn.active { color: var(--amber); border-color: var(--border-hi); }
+
+    .voice-switch-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-radius: var(--radius-md); background: var(--card-up); border: 1px solid var(--border); }
+    .seg-toggle { display: inline-flex; background: var(--oled); border: 1px solid var(--border); border-radius: 999px; padding: 2px; gap: 2px; }
+    .seg-btn { padding: 5px 11px; border-radius: 999px; font-size: 11px; color: var(--amber-dim); transition: 0.2s; }
+    .seg-btn.active { background: var(--btn-bg); color: var(--amber); }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .preset-btn { padding: 9px 6px; border-radius: var(--radius-md); background: var(--oled); border: 1px solid var(--border); text-align: center; color: var(--amber-dim); transition: 0.2s; }
+    .preset-btn strong { display: block; font-size: 12px; font-weight: 600; }
+    .preset-btn span { display: block; font-size: 10px; opacity: 0.85; margin-top: 2px; }
+    .preset-btn.active { background: var(--btn-bg); border-color: var(--amber-mid); color: var(--amber); }
+
+    .timeline-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--amber-mid); margin-bottom: 7px; }
+    .timeline-bar { width: 100%; height: 7px; border-radius: 999px; background: var(--oled); overflow: hidden; display: flex; gap: 2px; margin-bottom: 8px; }
+    .seg-breath { background: var(--amber-dim); transition: width 0.35s; }
+    .seg-story { background: var(--amber-mid); transition: width 0.35s; }
+    .seg-moral { background: var(--amber); transition: width 0.35s; }
+    .seg-rest { background: var(--amber-faint); transition: width 0.35s; }
+    .timeline-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: 10px; color: var(--amber-dim); font-variant-numeric: tabular-nums; }
+    .timeline-grid b { display: block; font-weight: 500; color: var(--amber-mid); }
+
+    .stage-box { min-height: 240px; display: flex; flex-direction: column; justify-content: center; }
+    .center-stage { text-align: center; padding: 14px 4px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .moon-medallion { width: 58px; height: 58px; border-radius: 50%; background: var(--card-up); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+    .preview-copy { font-size: 13px; color: var(--amber-mid); line-height: 1.55; max-width: 440px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 16px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; transition: 0.2s; }
+    .btn-primary { background: var(--btn-bg); border: 1px solid var(--amber-mid); color: var(--amber); }
+    .btn-primary:hover { background: var(--btn-hover); }
+    .btn-secondary { background: var(--card-up); border: 1px solid var(--border); color: var(--amber-mid); }
+    .btn-secondary:hover { background: var(--card-hi); color: var(--amber); border-color: var(--border-hi); }
+    .btn-sm { padding: 7px 12px; font-size: 11px; border-radius: var(--radius-sm); }
+    .btn-full { width: 100%; }
+
+    .breath-wrap { position: relative; width: 148px; height: 148px; display: flex; align-items: center; justify-content: center; }
+    .breath-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--border); transform: scale(1.18); }
+    .breath-orb { width: 88px; height: 88px; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #e8b87d 0%, #8f5c2c 60%, #241406 100%); box-shadow: 0 0 36px rgba(232,184,125,0.2); display: flex; align-items: center; justify-content: center; transition: transform 4s ease-in-out, box-shadow 4s ease-in-out; }
+    .breath-orb.inhale { transform: scale(1.36); transition-duration: 4s; box-shadow: 0 0 56px rgba(232,184,125,0.34); }
+    .breath-orb.hold { transform: scale(1.36); transition-duration: 2s; }
+    .breath-orb.exhale { transform: scale(0.9); transition-duration: 6s; box-shadow: 0 0 18px rgba(232,184,125,0.1); }
+    .breath-num { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #16110c; }
+
+    .read-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--amber-dim); margin-bottom: 8px; }
+    .read-scroll { max-height: 270px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 4px; }
+    .read-para { font-size: 15px; line-height: 1.62; color: var(--amber-dim); padding: 9px 12px; border-radius: 12px; border-left: 2px solid transparent; transition: color 0.5s, background 0.5s, border-color 0.5s, opacity 1s; }
+    .read-para.active { color: var(--amber); background: rgba(232,184,125,0.07); border-left-color: var(--amber-mid); }
+    .read-para.spoken { color: var(--amber-mid); }
+    .read-para.faded { opacity: 0.08; }
+
+    .moral-box { background: var(--card-up); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; width: 100%; text-align: center; }
+    .eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--amber-dim); margin-bottom: 6px; }
+    .moral-text { font-size: 16px; line-height: 1.5; color: var(--amber); }
+    .whisper-text { font-size: 14px; line-height: 1.5; color: var(--amber-mid); font-style: italic; }
+
+    @keyframes emberBreathe { 0%, 100% { opacity: 0.25; transform: scale(0.92); } 50% { opacity: 0.72; transform: scale(1.1); } }
+    .ember-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--amber-mid); animation: emberBreathe 5.5s ease-in-out infinite; }
+
+    .controls-row { padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { padding: 6px 11px; border-radius: 999px; font-size: 11px; background: var(--oled); border: 1px solid var(--border); color: var(--amber-dim); transition: 0.2s; }
+    .pill.active { background: var(--btn-bg); border-color: var(--amber-mid); color: var(--amber); }
+    .sky-frame { border-radius: var(--radius-md); background: var(--oled); border: 1px solid var(--border); overflow: hidden; }
+    #constellationSvg { width: 100%; height: auto; display: block; user-select: none; }
+    @keyframes starBreathe { 0%, 100% { opacity: 0.65; transform: scale(1); } 50% { opacity: 1; transform: scale(1.16); } }
+    .star-lit-aura { transform-box: fill-box; transform-origin: center; animation: starBreathe 6s ease-in-out infinite; }
+    .sky-star-group { cursor: pointer; }
+
+    .input-warm { width: 100%; padding: 10px 13px; border-radius: var(--radius-md); background: var(--oled); border: 1px solid var(--border); color: var(--amber); font-size: 13px; outline: none; }
+    .input-warm:focus { border-color: var(--amber-dim); }
+    .select-warm { padding: 7px 10px; border-radius: var(--radius-sm); background: var(--card-up); border: 1px solid var(--border); color: var(--amber-mid); font-size: 12px; outline: none; }
+    .library-list { display: flex; flex-direction: column; gap: 8px; max-height: 55vh; overflow-y: auto; padding-right: 3px; }
+    .story-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: var(--radius-md); background: var(--card-up); border: 1px solid var(--border); transition: 0.2s; }
+    .story-row.selected { border-color: var(--amber-mid); background: #1d140c; }
+    .story-row-main { min-width: 0; flex: 1; cursor: pointer; }
+    .story-row-title { font-size: 14px; font-weight: 600; color: var(--amber); margin-bottom: 3px; }
+    .story-row-meta { font-size: 11px; color: var(--amber-dim); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: rgba(0,0,0,0.97); border-top: 1px solid var(--border); }
+    .bottom-nav-inner { max-width: 740px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 10px; }
+    .nav-btn { padding: 7px 4px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--amber-dim); transition: 0.2s; }
+    .nav-btn.active { background: var(--card-up); color: var(--amber); border: 1px solid var(--border); }
+
+    .eyes-overlay { position: fixed; inset: 0; z-index: 80; background: var(--oled); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 56px 24px; user-select: none; }
+    .unlock-btn { position: relative; width: 84px; height: 84px; border-radius: 50%; background: var(--card); border: 1px solid var(--border); color: var(--amber-dim); font-size: 11px; line-height: 1.25; display: flex; align-items: center; justify-content: center; touch-action: none; }
+    .unlock-svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.94); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); width: 100%; max-width: 580px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-head { padding: 15px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 12px; }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--card-up); border: 1px solid var(--border); }
+    .toggle-row strong { display: block; color: var(--amber); font-size: 12px; margin-bottom: 2px; }
+    .toggle-row span { color: var(--amber-dim); font-size: 11px; }
+    .warm-toggle { appearance: none; width: 42px; height: 24px; border-radius: 999px; background: var(--oled); border: 1px solid var(--border-hi); position: relative; cursor: pointer; flex-shrink: 0; transition: 0.2s; }
+    .warm-toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--amber-dim); transition: 0.2s; }
+    .warm-toggle:checked { background: var(--btn-bg); border-color: var(--amber-mid); }
+    .warm-toggle:checked::after { transform: translateX(18px); background: var(--amber); }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: var(--oled); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 8px; text-align: center; }
+    .stat-val { font-size: 16px; font-weight: 700; color: var(--amber); font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 10px; color: var(--amber-dim); margin-top: 2px; }
+
+    .diag-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .diag-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 7px 9px; border-radius: var(--radius-sm); background: var(--oled); border: 1px solid var(--border); font-size: 11px; }
+    .diag-name { color: var(--amber-dim); }
+    .diag-val { color: var(--amber); font-weight: 600; text-align: right; }
+
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: var(--oled); overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; width: 0%; background: var(--amber-mid); transition: width 0.25s; }
+
+    .teleprompter { background: var(--oled); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; max-height: 210px; overflow-y: auto; line-height: 1.65; color: var(--amber); }
+    .teleprompter p { margin-bottom: 10px; }
+    .meter-bar { height: 8px; border-radius: 999px; background: var(--oled); border: 1px solid var(--border); overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: var(--amber); transition: width 0.06s linear; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #000000; }
+    ::-webkit-scrollbar-thumb { background: #2a1e12; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <!-- Fix #3: Hidden 6s silent PCM WAV focus holder for Android/iOS lock-screen Media Session -->
+  <audio id="silentFocusAudio" loop playsinline class="hidden"></audio>
+  <canvas id="ambientStarCanvas"></canvas>
+
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#e8b87d"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Moonbeam Tales</h1>
+          <div class="brand-sub">Pure Silence • 10-Min Bedtime Ritual</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="timer-pill" title="Wall-clock remaining ritual time">
+          <span id="headerTimerDot" class="timer-dot"></span>
+          <span id="headerTimerText">10:00</span>
+        </div>
+        <button id="openParentGateBtn" class="icon-btn" aria-label="Parent Corner" title="Parent Corner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="offlineStatusBar" class="offline-bar hidden" role="status">
+      ✦ Airplane Mode Ready — Playing Offline in Pure Silence
+    </div>
+
+    <div id="toastWrap" class="toast-wrap" role="status" aria-live="polite">
+      <div id="toastMsg" class="toast-pill"></div>
+    </div>
+
+    <main class="main-area">
+      <!-- ==================== TAB 1: TONIGHT ==================== -->
+      <section id="tabTonight">
+        <div class="card">
+          <div class="story-head">
+            <div style="min-width:0;">
+              <div class="badge-row">
+                <span id="tonightConstellationBadge" class="badge warm">The Little Dipper</span>
+                <span id="tonightMoodBadge" class="badge">Calm Wonder</span>
+                <span id="tonightAgeBadge" class="badge">Ages 3–5</span>
+                <span id="tonightTierBadge" class="badge">Tier 3 • Voice</span>
+              </div>
+              <h2 id="tonightTitle" class="story-title">Loading story...</h2>
+            </div>
+            <button id="tonightFavBtn" class="fav-btn" aria-label="Favorite story">
+              <svg id="tonightFavIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
+            </button>
+          </div>
+
+          <div id="voiceSourceBar" class="voice-switch-bar hidden">
+            <span id="voiceSourceLabel" style="font-size:11px; color:var(--amber-mid);">Family Voice saved</span>
+            <div class="seg-toggle">
+              <button id="useFamilyVoiceBtn" class="seg-btn active">Family Voice</button>
+              <button id="useStorytellerVoiceBtn" class="seg-btn">Storyteller Voice</button>
+            </div>
+          </div>
+
+          <div class="preset-grid">
+            <button data-preset="full" class="preset-btn active"><strong>Full Ritual</strong><span>10 min</span></button>
+            <button data-preset="story" class="preset-btn"><strong>Story Only</strong><span id="presetStoryEst">~5 min</span></button>
+            <button data-preset="quick" class="preset-btn"><strong>Quick Drift</strong><span>No Breathing</span></button>
+          </div>
+
+          <div class="card-up">
+            <div class="timeline-head">
+              <span id="phaseStatusLabel">Ready for bedtime</span>
+              <span id="totalBudgetLabel" style="font-variant-numeric:tabular-nums;">Total: 10:00</span>
+            </div>
+            <div class="timeline-bar">
+              <div id="segBreath" class="seg-breath"></div>
+              <div id="segStory" class="seg-story"></div>
+              <div id="segMoral" class="seg-moral"></div>
+              <div id="segRest" class="seg-rest"></div>
+            </div>
+            <div class="timeline-grid">
+              <div><b>Breathe</b><span id="durBreath">1:00</span></div>
+              <div><b>Story</b><span id="durStory">4:15</span></div>
+              <div><b>Moral</b><span id="durMoral">0:45</span></div>
+              <div><b>Quiet Rest</b><span id="durRest">4:00</span></div>
+            </div>
+          </div>
+
+          <div class="stage-box">
+            <div id="viewReady" class="center-stage">
+              <div class="moon-medallion" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c88a4b" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+              </div>
+              <p id="readyPreviewText" class="preview-copy"></p>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+                <button id="startRoutineBtn" class="btn btn-primary">Start Tonight's Ritual</button>
+                <button id="openEyesClosedFromReady" class="btn btn-secondary">Eyes-Closed Mode</button>
+              </div>
+            </div>
+
+            <div id="viewBreathe" class="center-stage hidden">
+              <div class="breath-wrap">
+                <div class="breath-ring"></div>
+                <div id="breathOrb" class="breath-orb"><span id="breathCounter" class="breath-num">4</span></div>
+              </div>
+              <div>
+                <h3 id="breathPrompt" style="font-size:17px; margin-bottom:4px;">Breathe in softly...</h3>
+                <p id="breathSub" style="font-size:12px; color:var(--amber-dim);">Let your shoulders rest heavy on the pillow</p>
+              </div>
+              <button id="skipBreathBtn" class="btn btn-secondary btn-sm">Move gently to Story →</button>
+            </div>
+
+            <div id="viewStory" class="hidden">
+              <div class="read-meta">
+                <span id="storySpeakerLabel">Narrating softly</span>
+                <span id="storyParaCounter">Paragraph 1 of 5</span>
+              </div>
+              <div id="readAlongContainer" class="read-scroll"></div>
+            </div>
+
+            <div id="viewMoral" class="center-stage hidden">
+              <div class="moral-box">
+                <div class="eyebrow">Tonight's Gentle Moral</div>
+                <p id="moralDisplay" class="moral-text"></p>
+              </div>
+              <div id="whisperCard" class="moral-box" style="background:var(--oled);">
+                <div class="eyebrow">Goodnight Whisper</div>
+                <p id="whisperDisplay" class="whisper-text"></p>
+              </div>
+            </div>
+
+            <div id="viewRest" class="center-stage hidden">
+              <div class="ember-dot"></div>
+              <h3 style="font-size:17px; color:var(--amber-mid);">Quiet Rest</h3>
+              <p class="preview-copy" style="font-size:12px; color:var(--amber-dim);">Pure silence now. Rest your eyes softly until the bedtime ritual closes.</p>
+            </div>
+
+            <div id="viewSweetDreams" class="center-stage hidden">
+              <div class="moon-medallion" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#e8b87d"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.2L12 16.4l-6.3 4.4L8 13.6 2 9.2h7.6L12 2z" /></svg>
+              </div>
+              <h3 style="font-size:20px;">Sweet Dreams</h3>
+              <p id="sweetDreamsStarNote" style="font-size:12px; color:var(--amber-mid);"></p>
+              <p style="font-size:12px; color:var(--amber-dim);">Goodnight, little dreamer.</p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+                <button id="viewSkyAfterStoryBtn" class="btn btn-primary btn-sm">View Constellation Sky</button>
+                <button id="resetAfterSweetDreamsBtn" class="btn btn-secondary btn-sm">Done</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button id="playPauseBtn" class="btn btn-primary"><span id="playPauseIcon">▶</span><span id="playPauseLabel">Play</span></button>
+              <button id="stopResetBtn" class="btn btn-secondary btn-sm">Reset</button>
+            </div>
+            <button id="eyesClosedBtn" class="btn btn-secondary btn-sm">Eyes-Closed</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SKY ==================== -->
+      <section id="tabSky" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <h2 style="font-size:19px;">Constellation Sky</h2>
+              <p style="font-size:12px; color:var(--amber-dim);">Each bedtime story lights one quiet star • Double rings mark Family Voices</p>
+            </div>
+            <span id="skyFocusStatus" class="badge warm">All Sky</span>
+          </div>
+          <div id="skyFilterPills" class="pill-row"></div>
+          <div class="sky-frame">
+            <svg id="constellationSvg" viewBox="0 0 1000 540" role="img" aria-label="Interactive 50-star bedtime constellation sky">
+              <defs>
+                <radialGradient id="litStarGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#e8b87d" stop-opacity="0.92" />
+                  <stop offset="38%" stop-color="#c88a4b" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <g id="skyDustLayer"></g>
+              <g id="skyEdgesLayer"></g>
+              <g id="skyLabelsLayer"></g>
+              <g id="skyStarsLayer"></g>
+            </svg>
+          </div>
+          <div id="starPreviewCard" class="card-up hidden" style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div>
+                <div id="previewStarMeta" style="font-size:11px; color:var(--amber-mid); margin-bottom:3px;"></div>
+                <h3 id="previewStarTitle" style="font-size:16px;"></h3>
+              </div>
+              <button id="closeStarPreviewBtn" class="btn btn-secondary btn-sm">✕</button>
+            </div>
+            <p id="previewStarMoral" style="font-size:12px; color:var(--amber-mid); line-height:1.5;"></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="previewListenBtn" class="btn btn-primary btn-sm">Listen Tonight</button>
+              <button id="previewToggleLitBtn" class="btn btn-secondary btn-sm">Mark Star Lit</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--amber-dim);">
+            <span id="skyFooterCount">0 of 50 stars glowing softly</span>
+            <span>Tap any star to explore</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: LIBRARY ==================== -->
+      <section id="tabLibrary" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <h2 style="font-size:19px;">50 Bedtime Stories</h2>
+              <p style="font-size:12px; color:var(--amber-dim);">Complete, soothing tales across 5 constellations</p>
+            </div>
+            <span id="libraryResultCount" class="badge warm">50 stories</span>
+          </div>
+          <input id="librarySearchInput" class="input-warm" type="search" placeholder="Search by title, character, or moral..." />
+          <div id="moodFilterRow" class="pill-row"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+            <select id="ageFilterSelect" class="select-warm">
+              <option value="all">All Ages</option>
+              <option value="3-5">Ages 3–5</option>
+              <option value="6-8">Ages 6–8</option>
+            </select>
+            <select id="constellationFilterSelect" class="select-warm">
+              <option value="all">All Constellations</option>
+              <option value="1">1. The Little Dipper</option>
+              <option value="2">2. The Sleeping Owl</option>
+              <option value="3">3. The Paper Boat</option>
+              <option value="4">4. The Silver Banyan</option>
+              <option value="5">5. The Moon Cradle</option>
+            </select>
+            <button id="favFilterBtn" class="pill">★ Favorites</button>
+            <button id="familyFilterBtn" class="pill">🎙 Family Voices</button>
+          </div>
+          <div id="libraryList" class="library-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button data-tab="tonight" class="nav-btn active">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+        <span>Tonight</span>
+      </button>
+      <button data-tab="sky" class="nav-btn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.2L12 16.4l-6.3 4.4L8 13.6 2 9.2h7.6L12 2z" /></svg>
+        <span>Sky</span>
+      </button>
+      <button data-tab="library" class="nav-btn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+        <span>Library</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== EYES-CLOSED MODE ==================== -->
+  <div id="eyesClosedOverlay" class="eyes-overlay hidden">
+    <div style="text-align:center; opacity:0.45;">
+      <div id="eyesClosedPhase" style="font-size:11px; letter-spacing:1.4px; text-transform:uppercase; color:var(--amber-dim);">Eyes-Closed Mode</div>
+      <div id="eyesClosedClock" style="font-size:20px; font-family:var(--font-display); color:var(--amber-mid); font-variant-numeric:tabular-nums; margin-top:4px;">10:00</div>
+    </div>
+    <div class="ember-dot"></div>
+    <button id="childUnlockBtn" class="unlock-btn" aria-label="Hold 2 seconds to wake">
+      <svg class="unlock-svg" viewBox="0 0 84 84">
+        <circle cx="42" cy="42" r="38" fill="none" stroke="#2a1e12" stroke-width="2.5" />
+        <circle id="childUnlockArc" cx="42" cy="42" r="38" fill="none" stroke="#e8b87d" stroke-width="2.5" stroke-dasharray="238.76" stroke-dashoffset="238.76" stroke-linecap="round" />
+      </svg>
+      <span>Hold 2s<br />to Wake</span>
+    </button>
+  </div>
+
+  <!-- ==================== PARENT GATE MODAL ==================== -->
+  <div id="parentGateModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="modal-head">
+        <h3 style="font-size:16px;">Parent Gate</h3>
+        <button id="closeParentGateBtn" class="btn btn-secondary btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--amber-mid); line-height:1.5;">Hold the button for 2 seconds or answer the quick check to open Parent Corner.</p>
+        <button id="parentHoldBtn" class="btn btn-secondary btn-full" style="position:relative; overflow:hidden; touch-action:none;">
+          <span id="parentHoldFill" style="position:absolute; inset:0 auto 0 0; width:0%; background:#3a2410; z-index:0;"></span>
+          <span style="position:relative; z-index:1;">Press &amp; Hold 2 Seconds to Unlock</span>
+        </button>
+        <div style="text-align:center; color:var(--amber-dim);">— or —</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label id="parentMathQuestion" style="color:var(--amber-mid);">What is 14 + 9?</label>
+          <div style="display:flex; gap:8px;">
+            <input id="parentMathInput" class="input-warm" type="number" inputmode="numeric" placeholder="Answer" />
+            <button id="parentMathSubmit" class="btn btn-primary btn-sm">Unlock</button>
+          </div>
+          <div id="parentMathError" class="hidden" style="color:var(--amber-mid); font-size:11px;">Please try again.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PARENT CORNER MODAL ==================== -->
+  <div id="parentCornerModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-size:17px;">Parent Corner</h3>
+          <div style="font-size:11px; color:var(--amber-dim);">Studio Audio, Family Voices, Offline PWA &amp; Hardening</div>
+        </div>
+        <button id="closeParentCornerBtn" class="btn btn-secondary btn-sm">Done</button>
+      </div>
+      <div class="modal-body">
+        <!-- Fix #4: file:// Dead-Zone Notice -->
+        <div id="fileProtocolNoticePC" class="notice-box hidden">
+          <strong>Local file:// mode detected:</strong> Service Workers, Mic Recording, Wake Lock, and Cache API require HTTPS (GitHub Pages) or <code>http://localhost:8080</code> (run <code>python -m http.server 8080</code>). Safe fallbacks are active.
+        </div>
+
+        <!-- Studio Audio Readiness Dashboard -->
+        <div class="card-up" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="eyebrow" style="margin:0;">Studio Audio Readiness</div>
+            <span id="dashActiveTier" class="badge warm">Tier 3 • Browser</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box"><div id="dashFamilyCount" class="stat-val">0 / 50</div><div class="stat-lbl">Family Voices</div></div>
+            <div class="stat-box"><div id="dashStudioCount" class="stat-val">0 / 50</div><div class="stat-lbl">Studio Offline</div></div>
+            <div class="stat-box"><div id="dashStarsLit" class="stat-val">0 / 50</div><div class="stat-lbl">Stars Lit</div></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="openFamilyStudioBtn" class="btn btn-primary btn-sm" style="flex:1;">🎙 Open Family Voice Studio</button>
+            <button id="testVoiceBtn" class="btn btn-secondary btn-sm">Test Voice</button>
+          </div>
+        </div>
+
+        <!-- Reliability & Hardening Diagnostics (All 8 Back-Test Fixes) -->
+        <div class="card-up" style="display:flex; flex-direction:column; gap:8px;">
+          <div class="eyebrow" style="margin:0;">Reliability &amp; Hardening Diagnostics</div>
+          <div class="diag-grid">
+            <div class="diag-item"><span class="diag-name">Context</span><span id="diagContext" class="diag-val">Checking</span></div>
+            <div class="diag-item"><span class="diag-name">Storage</span><span id="diagStorage" class="diag-val">Standard</span></div>
+            <div class="diag-item"><span class="diag-name">Audio Session</span><span id="diagAudioSession" class="diag-val">Playback</span></div>
+            <div class="diag-item"><span class="diag-name">Wake Lock</span><span id="diagWakeLock" class="diag-val">Standby</span></div>
+            <div class="diag-item"><span class="diag-name">Lock-Screen Focus</span><span id="diagFocus" class="diag-val">Ready (6s WAV)</span></div>
+            <div class="diag-item"><span class="diag-name">Android TTS Guard</span><span id="diagAndroid" class="diag-val">Standby</span></div>
+            <div class="diag-item"><span class="diag-name">Safari Prime</span><span id="diagSafariPrime" class="diag-val">Waiting Tap</span></div>
+            <div class="diag-item"><span class="diag-name">Wall-Clock Timer</span><span id="diagWallClock" class="diag-val">Date.now() Sync</span></div>
+          </div>
+        </div>
+
+        <!-- Ritual Toggles -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="eyebrow">Bedtime Ritual</div>
+          <label class="toggle-row"><div><strong>Nila, the Sleepy Lantern Owl</strong><span>Warm 15s opening &amp; closing framing anchor</span></div><input id="toggleNila" type="checkbox" class="warm-toggle" /></label>
+          <label class="toggle-row"><div><strong>Gentle Read-Along</strong><span>Highlight active paragraph, fade to dark in Quiet Rest</span></div><input id="toggleReadAlong" type="checkbox" class="warm-toggle" /></label>
+          <label class="toggle-row"><div><strong>Goodnight Whisper (Pillow Talk)</strong><span>Calm 1-question reflection after the moral</span></div><input id="toggleWhisper" type="checkbox" class="warm-toggle" /></label>
+          <label class="toggle-row"><div><strong>Pure Singing-Bowl Phase Chime</strong><span>Ultra-soft 2200 Hz low-passed tone (zero background noise)</span></div><input id="toggleChime" type="checkbox" class="warm-toggle" /></label>
+        </div>
+
+        <!-- 5-Tier Narration & Sleep Deceleration -->
+        <div class="card-up" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="eyebrow" style="margin:0;">5-Tier Narration &amp; Sleep Deceleration</div>
+          <label style="color:var(--amber-mid);">Tier 3 Instant Fallback Voice (Indian English Female ranked first)</label>
+          <select id="voiceSelect" class="select-warm" style="width:100%;"></select>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="color:var(--amber-mid);">Base Pace</span>
+            <div style="display:flex; gap:6px;">
+              <button data-speed="0.85" class="pill speed-opt">0.85x</button>
+              <button data-speed="0.92" class="pill speed-opt">0.92x</button>
+              <button data-speed="1.00" class="pill speed-opt">1.00x</button>
+            </div>
+          </div>
+          <label class="toggle-row" style="padding:8px 10px;"><div><strong>Sleep Deceleration Curve</strong><span>Gradually slows rate &amp; lengthens pauses (1.0s → 2.4s)</span></div><input id="toggleDeceleration" type="checkbox" class="warm-toggle" /></label>
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <label style="color:var(--amber-mid);">Tier 2 Optional Live Gemini TTS Key (Aoede)</label>
+            <input id="geminiKeyInput" class="input-warm" type="password" placeholder="Optional Gemini API Key (stored locally only)" />
+          </div>
+        </div>
+
+        <!-- Offline Studio Audio Vault & Cache API Pack Manager -->
+        <div class="card-up" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="eyebrow" style="margin:0;">Offline Studio Audio Vault &amp; Airplane Mode</div>
+          <div id="fileProtocolNoticePack" class="notice-box hidden">Cache API offline packs require HTTPS or localhost. Bulk Import into IndexedDB still works locally.</div>
+          <p id="studioVaultStatus" style="color:var(--amber-mid); line-height:1.45;">Import pre-generated studio MP3s (01.mp3–50.mp3) into on-device IndexedDB or cache hosted GitHub Pages tracks for Airplane Mode.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+              Bulk Import Studio Audio (01–50)
+              <input id="bulkStudioImportInput" type="file" accept="audio/*" multiple class="hidden" />
+            </label>
+            <button id="probeHostedAudioBtn" class="btn btn-secondary btn-sm">Scan Hosted ./audio/</button>
+            <button id="clearStudioCacheBtn" class="btn btn-secondary btn-sm">Clear Audio Cache</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;" id="constellationCacheRow">
+            <button data-cache-cid="all" class="pill cache-pack-btn">Cache All Hosted</button>
+            <button data-cache-cid="1" class="pill cache-pack-btn">Dipper (01–10)</button>
+            <button data-cache-cid="2" class="pill cache-pack-btn">Owl (11–20)</button>
+            <button data-cache-cid="3" class="pill cache-pack-btn">Boat (21–30)</button>
+            <button data-cache-cid="4" class="pill cache-pack-btn">Banyan (31–40)</button>
+            <button data-cache-cid="5" class="pill cache-pack-btn">Cradle (41–50)</button>
+          </div>
+          <div id="cacheProgressWrap" class="hidden" style="display:flex; flex-direction:column; gap:4px;">
+            <div id="cacheProgressText" style="font-size:11px; color:var(--amber-mid);">Caching...</div>
+            <div class="progress-track"><div id="cacheProgressFill" class="progress-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- PWA Install & 1-Click GitHub Pages Kit -->
+        <div class="card-up" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="eyebrow" style="margin:0;">Install PWA &amp; 1-Click GitHub Pages Kit</div>
+          <button id="installPwaBtn" class="btn btn-primary btn-sm hidden">Install Moonbeam Tales to Home Screen</button>
+          <!-- Fix #7: iOS Safari Non-Standalone Install Guide -->
+          <div id="iosInstallGuide" class="notice-box hidden">
+            <strong>Install on iPhone/iPad:</strong> Tap the Safari <strong>Share</strong> icon → <strong>Add to Home Screen</strong> for full-screen OLED bedtime mode and stronger offline retention.
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px;">
+            <button id="dlManifestJsonBtn" class="btn btn-secondary btn-sm">Download manifest.json</button>
+            <button id="dlSwJsBtn" class="btn btn-secondary btn-sm">Download sw.js</button>
+            <button id="dlReadmeMdBtn" class="btn btn-secondary btn-sm">Download README.md</button>
+          </div>
+        </div>
+
+        <!-- Step 6: Python Batch Studio Audio Generator -->
+        <div class="card-up" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="eyebrow" style="margin:0;">Batch Studio Audio Generator (Python)</div>
+          <p style="color:var(--amber-dim); line-height:1.45;">Export all 50 stories and a ready-to-run Python script supporting Edge-TTS (en-IN-NeerjaNeural), Gemini TTS (Aoede), and Google Cloud Chirp 3 HD (en-IN).</p>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
+            <button id="exportManifestBtn" class="btn btn-primary btn-sm">Export 50-Story Manifest (JSON)</button>
+            <button id="dlPythonGenBtn" class="btn btn-secondary btn-sm">Download generate_studio_audio.py</button>
+          </div>
+        </div>
+
+        <!-- Family Voice Vault List -->
+        <div class="card-up" style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="eyebrow" style="margin:0;">Family Voice Vault (On-Device)</div>
+            <span id="familyVaultStorage" style="font-size:11px; color:var(--amber-dim);">0 recordings</span>
+          </div>
+          <div id="familyVaultList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <div style="padding-top:6px; border-top:1px solid var(--border);">
+          <button id="resetSkyInitBtn" class="btn btn-secondary btn-sm btn-full">Reset Star Sky</button>
+          <div id="resetSkyConfirmBox" class="card-up hidden" style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+            <p style="color:var(--amber-mid);">Dim all lit stars across the 5 constellations?</p>
+            <div style="display:flex; gap:8px;">
+              <button id="resetSkyConfirmBtn" class="btn btn-primary btn-sm" style="flex:1;">Yes, Dim All Stars</button>
+              <button id="resetSkyCancelBtn" class="btn btn-secondary btn-sm" style="flex:1;">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FAMILY VOICE STUDIO MODAL ==================== -->
+  <div id="familyStudioModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-size:17px;">Family Voice Studio</h3>
+          <div style="font-size:11px; color:var(--amber-dim);">Record or import a loved one's voice — stored privately on-device</div>
+        </div>
+        <button id="closeFamilyStudioBtn" class="btn btn-secondary btn-sm">Done</button>
+      </div>
+      <div class="modal-body">
+        <div id="fileProtocolNoticeStudio" class="notice-box hidden">
+          Live microphone recording requires HTTPS or <code>http://localhost:8080</code>. You can still use <strong>Import Voice Note</strong> below right now.
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <label style="color:var(--amber-mid);">Choose Story (01–50)</label>
+          <select id="studioStorySelect" class="select-warm" style="width:100%;"></select>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <label style="color:var(--amber-mid);">Narrator Tag</label>
+          <div id="narratorPillRow" class="pill-row">
+            <button data-narrator="Mama" class="pill active">Mama</button>
+            <button data-narrator="Papa" class="pill">Papa</button>
+            <button data-narrator="Dadi" class="pill">Dadi</button>
+            <button data-narrator="Dada" class="pill">Dada</button>
+            <button data-narrator="Nani" class="pill">Nani</button>
+            <button data-narrator="Nana" class="pill">Nana</button>
+            <button data-narrator="Custom" class="pill">Custom</button>
+          </div>
+          <input id="customNarratorInput" class="input-warm hidden" type="text" placeholder="Enter narrator name (e.g. Masi, Chachu)" />
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="color:var(--amber-mid);">Dim-Room Teleprompter</span>
+            <div style="display:flex; gap:6px;">
+              <button id="tpSmallerBtn" class="pill">A−</button>
+              <button id="tpLargerBtn" class="pill">A+</button>
+            </div>
+          </div>
+          <div id="studioTeleprompter" class="teleprompter" style="font-size:15px;"></div>
+        </div>
+        <div class="card-up" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="recStatusLabel" style="color:var(--amber-mid);">Ready to record in a quiet room</span>
+            <span id="recTimerLabel" style="font-variant-numeric:tabular-nums; color:var(--amber); font-weight:600;">00:00</span>
+          </div>
+          <div class="meter-bar"><div id="recMeterFill" class="meter-fill"></div></div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button id="recStartStopBtn" class="btn btn-primary btn-sm">● Start Recording</button>
+            <button id="recPreviewBtn" class="btn btn-secondary btn-sm hidden">▶ Preview (Warm Master)</button>
+            <button id="recSaveBtn" class="btn btn-primary btn-sm hidden">Save to Story</button>
+            <button id="recDownloadBtn" class="btn btn-secondary btn-sm hidden">Download Backup</button>
+          </div>
+          <div style="border-top:1px solid var(--border); padding-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:11px; color:var(--amber-dim);">Or import an existing voice note:</span>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              Import Voice Note (.mp3/.m4a/.wav)
+              <input id="importVoiceNoteInput" type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * MODULE 1: CONSTELLATIONS (5 Constellations x 10 Stars = 50)
+     *************************************************************************/
+    const CONSTELLATIONS = [
+      { id: 1, name: "The Little Dipper", viewBox: "20 20 340 240", labelPos: { x: 185, y: 242 }, coords: [[55,118],[92,102],[134,96],[176,112],[218,134],[262,110],[312,128],[298,178],[244,184],[218,158]], edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,4]] },
+      { id: 2, name: "The Sleeping Owl", viewBox: "330 20 340 250", labelPos: { x: 500, y: 254 }, coords: [[462,62],[538,62],[448,102],[500,92],[552,102],[432,152],[568,152],[456,204],[544,204],[500,224]], edges: [[0,2],[0,3],[1,3],[1,4],[2,5],[4,6],[5,7],[6,8],[7,9],[8,9],[3,9]] },
+      { id: 3, name: "The Paper Boat", viewBox: "640 20 340 245", labelPos: { x: 810, y: 248 }, coords: [[810,56],[768,118],[852,118],[810,144],[692,146],[928,146],[728,198],[810,206],[892,198],[768,168]], edges: [[0,1],[0,2],[1,3],[2,3],[4,9],[9,3],[3,5],[4,6],[6,7],[7,8],[8,5]] },
+      { id: 4, name: "The Silver Banyan", viewBox: "70 270 400 255", labelPos: { x: 270, y: 510 }, coords: [[270,300],[205,326],[335,326],[148,368],[392,368],[232,376],[308,376],[270,424],[220,474],[320,474]], edges: [[0,1],[0,2],[1,3],[2,4],[1,5],[2,6],[5,7],[6,7],[7,8],[7,9],[3,8],[4,9]] },
+      { id: 5, name: "The Moon Cradle", viewBox: "520 270 420 255", labelPos: { x: 730, y: 510 }, coords: [[660,304],[612,344],[596,400],[622,452],[684,480],[758,478],[822,448],[858,396],[762,418],[700,398]], edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,0]] }
+    ];
+
+    /*************************************************************************
+     * MODULE 2: COMPLETE 50-STORY LIBRARY (01-50, All Unique, 5 Paragraphs)
+     *************************************************************************/
+    const STORY_LIBRARY = [
+      { id:"01", title:"The Little Cloud Who Shared Its Rain", ageTier:"3-5", mood:"Calm Wonder", constellation:"The Little Dipper", constellationId:1, durationEstimateSec:250, paragraphs:["High above a quiet green valley, a small silver cloud named Meera drifted slowly across the evening sky. Unlike the big booming thunderclouds, Meera carried only a gentle pocket of cool, soft raindrops.","Down below, a little marigold garden had been waiting all week for a drink of water. A sleepy baby marigold looked up and whispered that even a few cool drops would feel like a miracle.","Meera took a slow, calm breath and let her gentlest raindrops fall across the golden petals. The jasmine leaves shimmered, and the warm earth sighed with a sweet monsoon scent.","Every leaf in the garden drank softly and nodded thank you to the sky. Meera felt lighter than a feather and warmer than a tiny clay lantern.","At last, Meera curled up beside the crescent moon. All through the valley, the garden and the little cloud drifted peacefully into sleep."], moral:"Kindness grows bigger when we share what we have, even when we feel small.", whisper:"If you were a little cloud tonight, which garden would you sprinkle with gentle rain?" },
+      { id:"02", title:"Tara and the Sleepy Star", ageTier:"3-5", mood:"Calm Wonder", constellation:"The Little Dipper", constellationId:1, durationEstimateSec:245, paragraphs:["By her bedroom window, little Tara pulled her soft cotton quilt up to her chin and gazed at the quiet night sky. Right above the neem tree twinkled a tiny golden star that seemed to be yawning wide.","Tara whispered hello and asked why the little star was blinking so slowly. The star sighed softly, saying it had been shining since dusk and its eyes felt heavy as velvet.","Tara pointed to a fluffy dark cloud floating right beside it and told the star it could rest on that cloud pillow while the big moon watched the sky.","The little star nestled into the cloud, dimming its glow to a cozy candle warmth. A soft breeze rocked the cloud gently, like a cradle in the sky.","Tara rested her cheek on her cool pillow, closed her eyes, and together they floated into the sweetest of dreams."], moral:"Rest is a wonderful gift that helps us shine brightly again tomorrow.", whisper:"What does your coziest cloud pillow look like tonight?" },
+      { id:"03", title:"The Firefly Who Kept a Quiet Lantern", ageTier:"3-5", mood:"Kindness & Courage", constellation:"The Little Dipper", constellationId:1, durationEstimateSec:250, paragraphs:["In a hush-filled corner of the Banyan Woods lived a young firefly named Milo with a soft, honey-colored glow. Every evening, older fireflies danced high above the ferns like bright sparks.","Milo sometimes worried his light was too small, until he heard a tiny baby cricket sniffling beneath a mossy stone, unsure of the way back to his burrow.","Milo fluttered down gently and walked beside the cricket, holding his steady amber light close to the smooth pebbles, the curled roots, and the little mossy bridge.","Step by quiet step, they reached the warm burrow beneath the jasmine bush. Mama Cricket hugged her baby tight and thanked Milo for his calm, gentle brightness.","Milo flew back to his favorite leaf, tucked in his tiny wings, and fell fast asleep feeling warm inside."], moral:"You do not need to be the brightest or the loudest to make someone feel safe.", whisper:"Who made you feel safe and cozy today?" },
+      { id:"04", title:"The Moon's Velvet Blanket", ageTier:"3-5", mood:"Calm Wonder", constellation:"The Little Dipper", constellationId:1, durationEstimateSec:240, paragraphs:["Every night, when the sun tucked its golden rays behind the western hills, Grandmother Moon shook out her great velvet blanket across the world.","Each corner of the blanket was stitched with tiny warm stars that hummed a silent lullaby to the sleepy rooftops, the quiet orchards, and the resting hills.","A little sparrow peeked out from her nest and felt the cool evening hush settle gently over her feathers like a soft shawl.","Down in the village, windows darkened one by one as families finished their evening stories and settled into bed.","Grandmother Moon smiled down, knowing every child, every bird, and every dreaming flower was safely tucked beneath her peaceful night."], moral:"The quiet night is a gentle blanket made for resting and dreaming.", whisper:"Can you feel how soft and warm your own blanket is right now?" },
+      { id:"05", title:"Aarav's Window of Fireflies", ageTier:"6-8", mood:"Cozy Nature", constellation:"The Little Dipper", constellationId:1, durationEstimateSec:255, paragraphs:["At his grandmother's house near the mango orchard, Aarav loved watching the dusk turn deep and quiet. One warm evening, three slow fireflies drifted right up to his wooden window sill.","Instead of trying to catch them in a jar, Aarav sat very still with his chin resting on his hands, simply watching their warm amber lights blink on and off in rhythm.","Because he was so calm and patient, more fireflies floated closer, weaving slow golden loops above the jasmine bush just outside his room.","Grandmother stepped quietly to the doorway and smiled, whispering that the orchard always shares its best secrets with gentle observers.","When Aarav finally climbed into bed, he closed his eyes and could still see their soft lanterns drifting peacefully behind his eyelids."], moral:"When we watch nature with patience and respect, it shares its quietest magic with us.", whisper:"What quiet thing in nature do you love watching most?" },
+      { id:"06", title:"The Little Dipper's Silver Ladle", ageTier:"6-8", mood:"Calm Wonder", constellation:"The Little Dipper", constellationId:1, durationEstimateSec:250, paragraphs:["Long ago, storytellers said the Little Dipper was a tiny silver ladle held gently by the northern sky. Each evening, it scooped up stray yawns and busy daytime thoughts from children below.","Whenever a child sighed into their pillow, a tiny wisp of worry floated upward and rested inside the silver bowl, turning into a soft speck of stardust.","By the time the night grew deep, the ladle was full of peaceful quiet, leaving bedrooms calm, light, and ready for gentle dreams.","Even the wind paused above the rooftops so nothing would spill from the silver cup until morning.","The stars of the Little Dipper never hurried; they simply stayed steady above the rooftop all night long, keeping watch until sunrise."], moral:"Letting go of busy thoughts at bedtime makes room for peaceful sleep.", whisper:"What busy thought from today would you like to place in the Little Dipper tonight?" },
+      { id:"07", title:"The Whispering Jasmine Vine", ageTier:"3-5", mood:"Cozy Nature", constellation:"The Little Dipper", constellationId:1, durationEstimateSec:245, paragraphs:["Along the courtyard wall grew a climbing jasmine vine covered in tiny white buds. All afternoon, the buds stayed tightly closed, saving their sweet perfume for the cool evening.","As soon as the first star appeared, one bud opened with a tiny, silent pop, and then another, filling the courtyard with the softest night fragrance.","A sleepy gecko paused on the warm stone wall, breathing in the sweet scent before curling up behind a broad green leaf.","Upstairs, a little child breathed in the cool night air from the balcony and felt their eyes grow wonderfully heavy.","The jasmine vine swayed gently in the dark, sharing its calm perfume with every dreaming window nearby."], moral:"Some of the loveliest gifts appear only when the world slows down and grows quiet.", whisper:"What is your favorite cozy smell at home?" },
+      { id:"08", title:"The Pebble Who Wanted to Float", ageTier:"6-8", mood:"Kindness & Courage", constellation:"The Little Dipper", constellationId:1, durationEstimateSec:255, paragraphs:["At the bottom of a clear mountain brook lay a smooth round pebble named Kavi. All day he watched dry autumn leaves float gracefully past and wished he could drift too.","One quiet evening, a tiny tadpole swam close and rested right beside Kavi's smooth side, sheltered from the gentle current.","The tadpole whispered that Kavi was the safest, steadiest resting place in the whole stream. Because Kavi never drifted away, the little fish and tadpoles always knew where home was.","Kavi smiled to himself, realizing that staying grounded and steady was his own quiet superpower.","Under the reflection of the night stars, Kavi settled happily into the cool sand, proud of the gentle shelter he gave his little friend."], moral:"Being steady and dependable is just as wonderful as drifting through the sky.", whisper:"What is one kind thing you are really good at doing?" },
+      { id:"09", title:"The Lantern Maker of Jaipur", ageTier:"6-8", mood:"Classic Indian Tales", constellation:"The Little Dipper", constellationId:1, durationEstimateSec:260, paragraphs:["In a quiet pink-walled lane of Jaipur lived an old lantern maker named Chacha Hari. Every evening, he shaped thin amber paper into tiny stars that cast the softest honey glow.","A little girl named Diya asked him why he never made his lanterns dazzling bright. Chacha Hari smiled and said that bright lights are for busy markets, but soft lights are for resting hearts.","He folded one small amber star especially for Diya, showing her how the warm glow made the stone courtyard feel safe and calm.","He hung his own lantern in the archway, where its gentle light welcomed tired pigeons and sleepy travelers alike.","Diya walked home holding her tiny paper star, feeling the calm warmth of the evening guide her softly to bed."], moral:"A gentle, warm light brings more peace than a dazzling glare.", whisper:"If you made a paper lantern, what shape would you fold it into?" },
+      { id:"10", title:"The Dewdrop's Lullaby", ageTier:"3-5", mood:"Cozy Nature", constellation:"The Little Dipper", constellationId:1, durationEstimateSec:245, paragraphs:["High on a wide banana leaf, a single clear dewdrop formed as the night air cooled. Inside its tiny round mirror, the whole starry sky sat comfortably.","A baby caterpillar curled up nearby and noticed the tiny star reflected in the dewdrop, glowing like a nightlight just his size.","The dewdrop stayed perfectly still so the caterpillar would not be startled, holding the starlight steady all through the hush of night.","Nearby, the tall palm fronds rested without a rustle, keeping the garden wrapped in pure silence.","Softly, the leaf rocked once in the cool air, and the little caterpillar drifted into a deep, cozy sleep."], moral:"Even the smallest quiet moment can hold the wonder of the whole sky.", whisper:"Where would you curl up if you were a tiny sleepy caterpillar?" },
+
+      { id:"11", title:"Nila's First Night Watch", ageTier:"3-5", mood:"Kindness & Courage", constellation:"The Sleeping Owl", constellationId:2, durationEstimateSec:250, paragraphs:["When Nila the little lantern owl was very young, she perched on a low neem branch and wondered if she was big enough to keep watch over the sleepy forest.","Her grandmother owl fluffed Nila's soft brown feathers and handed her a tiny, warm amber lantern that never flickered.","Nila flew silently past the squirrel's hollow, the deer's mossy bed, and the quiet lotus pond, humming a low, reassuring hoot.","Every creature sighed happily and tucked in tighter, comforted by the gentle rhythm of her wings.","Nila returned to her branch with a peaceful smile, knowing that a gentle heart was all she ever needed."], moral:"A caring heart makes even the smallest helper wise and strong.", whisper:"What gentle sound helps you feel calm at bedtime?" },
+      { id:"12", title:"The Owl Who Collected Yawns", ageTier:"3-5", mood:"Calm Wonder", constellation:"The Sleeping Owl", constellationId:2, durationEstimateSec:245, paragraphs:["In the oldest cedar tree lived an owl named Piku who carried a woven basket made of soft pine needles. Every night he glided quietly over the rooftops collecting stray yawns.","Whenever a child stretched their arms and let out a big, sleepy yawn, Piku caught it gently and tucked it into his basket like a tuft of cotton.","He sprinkled those soft yawns over the meadow so the restless rabbits and busy field mice would remember it was time to rest.","Soon the whole hillside was peaceful, with not a single whisker twitching in the dark.","Piku tucked his own beak beneath his wing, let out one last tiny yawn, and fell fast asleep."], moral:"Yawns are nature's gentle invitation to slow down and rest.", whisper:"Can you take a big, cozy yawn right now?" },
+      { id:"13", title:"The Little Squirrel's Acorn Pillow", ageTier:"3-5", mood:"Cozy Nature", constellation:"The Sleeping Owl", constellationId:2, durationEstimateSec:250, paragraphs:["All autumn, little Chiku the squirrel gathered smooth acorns and golden dry leaves for his tree hollow. By evening, his paws were tired from so much climbing.","He arranged a circle of soft moss inside his hollow and placed his favorite round leaf right where his head would rest.","Outside, a gentle owl perched on the upper branch, keeping the night calm and still.","Chiku curled his bushy tail around his nose like a warm scarf and listened to the quiet hush of the woods.","In just a few slow breaths, the busy little squirrel was dreaming of sunny branches and sweet berries."], moral:"After a busy day of play, preparing a cozy place to rest feels wonderful.", whisper:"How do you like to arrange your pillow and blanket before sleep?" },
+      { id:"14", title:"The Whispering Banyan Hollow", ageTier:"6-8", mood:"Classic Indian Tales", constellation:"The Sleeping Owl", constellationId:2, durationEstimateSec:255, paragraphs:["At the edge of a quiet Kerala village stood a grand banyan tree with a smooth, sheltered hollow in its trunk. Generations of birds had rested safely inside its wooden walls.","One evening, a shy spotted owlet arrived after a long flight and wondered if the great tree would mind one more guest.","The old banyan seemed to rustle softly in welcome, shielding the hollow from the cool night breeze with its curtain of hanging roots.","Inside, the owlet found a dry bed of fallen leaves and felt immediately at home.","Safe in the embrace of the ancient tree, the owlet closed its round amber eyes and slept soundly until dawn."], moral:"A welcoming heart turns any quiet place into a home.", whisper:"What makes your bedroom feel like your favorite safe place?" },
+      { id:"15", title:"Meenu and the Moonlight Moth", ageTier:"3-5", mood:"Calm Wonder", constellation:"The Sleeping Owl", constellationId:2, durationEstimateSec:245, paragraphs:["On a warm summer evening, a pale cream moth landed softly on the screen outside Meenu's window. Its wings looked like two tiny petals dusted with moonbeams.","Meenu whispered goodnight to the moth and promised not to tap the glass so it could rest without fright.","The moth folded its wings neatly and stayed perfectly still, resting in the faint warm glow from the room.","Meenu turned off her bedside lamp so the moth could enjoy the real starlight outside.","Both the little girl and the moonlight moth drifted off into a quiet, undisturbed slumber."], moral:"Being gentle with tiny creatures brings peace to them and to us.", whisper:"Which tiny creature would you like to say goodnight to tonight?" },
+      { id:"16", title:"The Wise Old Tortoise's Slow Walk", ageTier:"6-8", mood:"Classic Indian Tales", constellation:"The Sleeping Owl", constellationId:2, durationEstimateSec:260, paragraphs:["Near a tranquil temple pond lived an old tortoise named Dada Kurma who never hurried for anyone. While the young frogs leaped frantically at dusk, Dada Kurma took one calm step at a time.","A restless young hare asked him why he walked so slowly when the sun was already setting.","Dada Kurma smiled and said that when you walk slowly, you notice the warm stones beneath your feet, the scent of lotus blossoms, and the first star appearing overhead.","The hare tried walking at the tortoise's slow pace and felt his racing heart grow wonderfully calm.","By the time they reached the mossy bank, the hare was yawning softly and ready for his deepest sleep."], moral:"Slowing down helps our busy minds settle into calm and peace.", whisper:"What is something nice you noticed today when you slowed down?" },
+      { id:"17", title:"The Feather That Found a Nest", ageTier:"3-5", mood:"Kindness & Courage", constellation:"The Sleeping Owl", constellationId:2, durationEstimateSec:245, paragraphs:["A single downy owl feather drifted down through the twilight, floating left and right like a tiny paper airplane.","It landed gently on the rim of a woven weaver-bird nest where two baby chicks were wiggling, trying to get warm.","Mama Weaver tucked the soft owl feather right into the center of the nest, making a plush little cushion.","The baby chicks nestled into the warm down and stopped their chirping at once.","High above, the sleeping owl smiled in her dreams, happy that her stray feather had kept two little neighbors cozy."], moral:"Even a tiny, simple gift can bring great comfort to someone else.", whisper:"What is the softest thing in your bed tonight?" },
+      { id:"18", title:"Kabir's Quiet Drum", ageTier:"6-8", mood:"Kindness & Courage", constellation:"The Sleeping Owl", constellationId:2, durationEstimateSec:255, paragraphs:["Kabir loved playing his little tabla drum all afternoon, tapping lively rhythms that made his cousins dance in the courtyard.","When evening arrived and his baby sister grew sleepy, Kabir wondered if he had to put his music away completely.","His mother showed him how to tap the very edge of the drum with just one fingertip—so softly it sounded like a heartbeat.","Kabir tapped slowly: thump... pause... thump... pause. His baby sister's eyelids fluttered shut within minutes.","Kabir set his drum gently beside his bed, proud that he knew how to play both joyful songs and quiet lullabies."], moral:"Knowing when to be gentle is a wonderful kind of wisdom.", whisper:"Can you feel your own calm, steady heartbeat right now?" },
+      { id:"19", title:"The Sleepy Koel of the Mango Grove", ageTier:"3-5", mood:"Cozy Nature", constellation:"The Sleeping Owl", constellationId:2, durationEstimateSec:245, paragraphs:["All morning long, the little koel sang her sweet ku-oo song from the highest mango branch. By twilight, her voice was soft as a whisper.","She hopped down to a lower, leafy bough where the evening air was warm and still.","One by one, the other birds in the mango grove tucked their heads under their wings until the orchard was completely quiet.","The koel hummed one last, tiny note—barely louder than a sigh—to say goodnight to the fruit and the leaves.","Wrapped in the dark green shadows of the mango tree, she drifted off to dream of sweet summer mornings."], moral:"Every joyful voice deserves a quiet night of rest.", whisper:"What was your favorite song or sound from today?" },
+      { id:"20", title:"The Star-Gazing Owlet", ageTier:"6-8", mood:"Calm Wonder", constellation:"The Sleeping Owl", constellationId:2, durationEstimateSec:255, paragraphs:["High in the pine hills, a curious owlet named Ori loved counting the stars as they appeared one by one at dusk.","One... two... three... Ori blinked slowly as the constellations sketched their gentle shapes across the velvet sky.","By the time he counted to ten, his eyelids felt wonderfully heavy and warm.","His father owl whispered that the stars do not mind if you stop counting halfway; they will still be there tomorrow night.","Ori smiled, rested his head against his father's warm feathers, and floated softly into sleep."], moral:"You do not have to finish everything tonight; tomorrow will wait patiently for you.", whisper:"If you could name a star in the sky tonight, what would you call it?" },
+
+      { id:"21", title:"Ananya's Paper Boat of Dreams", ageTier:"3-5", mood:"Calm Wonder", constellation:"The Paper Boat", constellationId:3, durationEstimateSec:250, paragraphs:["Before bedtime, Ananya folded a crisp sheet of warm cream paper into a neat little boat with a tall pointed sail.","She placed the paper boat on her bedside table and imagined it sailing across a calm, glassy river of starlight.","Inside the boat sat her favorite plush bear, steering gently past glowing lily pads and sleepy silver fish.","There were no waves on this river—only smooth, slow ripples that rocked the little boat from side to side.","As Ananya closed her eyes, she felt herself drifting peacefully along with her paper boat into dreamland."], moral:"A calm imagination can carry us gently into the sweetest dreams.", whisper:"Who would you invite to sail in your paper boat tonight?" },
+      { id:"22", title:"The Little Lotus Who Closed Her Petals", ageTier:"3-5", mood:"Cozy Nature", constellation:"The Paper Boat", constellationId:3, durationEstimateSec:245, paragraphs:["In the middle of a quiet village pond floated a soft pink lotus flower. All day she had opened wide to welcome the warm sunshine and the humming honeybees.","When the evening sky turned deep and cool, the lotus knew it was time to fold her petals inward, one by one.","First the outer petals curled up like a cozy bowl, and then the inner petals tucked in tightly around her golden heart.","A tiny dragonfly rested safely on a nearby lily pad, watching the pond become as still as a mirror.","Rocked gently by the calm water, the little lotus slept peacefully until the morning sun returned."], moral:"Just like a lotus flower, closing our eyes at night keeps our hearts warm and rested.", whisper:"Can you imagine curling up cozy like a resting lotus flower?" },
+      { id:"23", title:"Rohan and the Calm Backwaters", ageTier:"6-8", mood:"Classic Indian Tales", constellation:"The Paper Boat", constellationId:3, durationEstimateSec:260, paragraphs:["During a visit to his grandfather's wooden houseboat in Kerala, Rohan sat on the quiet deck as dusk settled over the palm-lined backwaters.","The wooden boat glided without a hurry, leaving only a soft, widening ribbon of ripples behind it.","On the distant banks, small oil lamps flickered warmly on verandas, looking like fallen stars resting near the water.","Grandfather told Rohan that the river never rushes to reach the sea; it simply flows steadily and peacefully.","Tucked under his cotton sheet inside the cabin, Rohan felt the gentle sway of the boat lull him straight into sleep."], moral:"Moving gently and steadily brings more joy than rushing.", whisper:"What peaceful place would you love to visit in your dreams?" },
+      { id:"24", title:"The Silver Fish Who Counted Ripples", ageTier:"3-5", mood:"Calm Wonder", constellation:"The Paper Boat", constellationId:3, durationEstimateSec:245, paragraphs:["Beneath the smooth surface of the moonlit lake swam a tiny silver fish named Neel. Unlike the splashy minnows, Neel loved the quietest corner among the reeds.","Whenever a single dewdrop fell from a reed into the water, Neel watched the slow, round ripple expand and fade away.","One smooth circle... two smooth circles... three smooth circles. Each ripple made the lake feel even calmer.","Neel tucked himself beside a velvety green water-plant where the current was completely still.","With his tiny fins barely moving, the little silver fish drifted into a peaceful underwater nap."], moral:"Watching calm, simple rhythms helps our minds grow quiet.", whisper:"Can you picture a calm, smooth pond with one gentle ripple?" },
+      { id:"25", title:"The Bridge of Fallen Petals", ageTier:"6-8", mood:"Kindness & Courage", constellation:"The Paper Boat", constellationId:3, durationEstimateSec:255, paragraphs:["After a gentle evening breeze, golden gulmohar petals drifted down onto a narrow garden stream, forming a soft floating path from bank to bank.","A tiny ant carrying a crumb of sweet jaggery paused at the water's edge, wondering how to cross back to his hill before dark.","Seeing the bright petal bridge, the ant stepped carefully from one dry petal to the next, finding each one sturdy enough for his tiny feet.","When he reached the other side, he paused to thank the tall tree above for its timely gift.","Safe inside his warm earthen home, the little ant shared his sweet treat and curled up to rest."], moral:"Help often appears in gentle, unexpected ways when we stay calm and look closely.", whisper:"Who helped you with something kind today?" },
+      { id:"26", title:"The Lighthouse of Warm Honey", ageTier:"6-8", mood:"Calm Wonder", constellation:"The Paper Boat", constellationId:3, durationEstimateSec:260, paragraphs:["On a quiet rocky headland by the Arabian Sea stood a small old lighthouse whose lamp shone with the color of warm honey.","Every night, the lighthouse keeper polished the glass and turned the gentle beam slowly across the dark, resting waves.","Far out on the calm water, sleepy fishing boats saw the steady amber light and knew exactly which way led back to the safe harbor.","One by one, the boats moored quietly along the wooden pier, their sails folded neatly for the night.","The keeper brewed a warm cup of cardamom milk, smiled at the peaceful harbor, and rested his head on his pillow."], moral:"A steady, caring presence helps everyone find their way home safely.", whisper:"What warm light or cozy corner makes you feel right at home?" },
+      { id:"27", title:"The Little Duckling's Quiet Paddle", ageTier:"3-5", mood:"Cozy Nature", constellation:"The Paper Boat", constellationId:3, durationEstimateSec:245, paragraphs:["All afternoon, little Pihu the duckling practiced splashing and diving in the sunlit pond. By evening, her tiny webbed feet were ready for a rest.","She swam softly behind her mother in a neat, quiet line, gliding smoothly toward the grassy shore.","Mother Duck fluffed her warm feathers and settled down in the soft clover beneath a willow tree.","Pihu and her brothers tucked themselves snugly under their mother's wings, feeling cozy and dry.","The pond grew still as glass, and the little ducklings fell asleep to the hush of the night."], moral:"Snuggling close with family is the very best way to end a playful day.", whisper:"What was the most fun thing you played today?" },
+      { id:"28", title:"The Leaf Boat of the Rain Puddle", ageTier:"3-5", mood:"Calm Wonder", constellation:"The Paper Boat", constellationId:3, durationEstimateSec:245, paragraphs:["After a soft afternoon shower, a clear round puddle rested on the smooth stone veranda, reflecting the evening clouds.","A curled mango leaf floated gently on top like a tiny green canoe, carrying a single shiny ladybug passenger.","The ladybug folded her spotted wings and enjoyed the smooth, quiet ride across the still water.","When the leaf nudged softly against the warm stone edge, the ladybug stepped ashore and crawled beneath a marigold leaf.","Safe and dry from the night air, she tucked in her tiny legs and went right to sleep."], moral:"Even a small puddle can hold a peaceful little adventure.", whisper:"If you had a tiny leaf boat, where would it float tonight?" },
+      { id:"29", title:"The River That Sang Without Words", ageTier:"6-8", mood:"Classic Indian Tales", constellation:"The Paper Boat", constellationId:3, durationEstimateSec:260, paragraphs:["In the foothills of the Himalayas flowed a clear river that villagers said sang a lullaby without using a single word.","A young boy named Dev sat beside his grandmother on the smooth river stones at twilight and asked how water could sing.","Grandmother whispered for him to close his eyes and simply listen to the quiet hush of the evening valley.","Dev noticed that when he stopped talking and let his shoulders drop, the whole world felt like a warm, gentle song.","Walking back to their cozy cottage, Dev carried that peaceful quietness right into his dreams."], moral:"Sometimes the sweetest lullaby is the peaceful stillness inside us.", whisper:"Can you let your shoulders drop and feel how quiet your room is?" },
+      { id:"30", title:"The Paper Sail Under the Stars", ageTier:"6-8", mood:"Calm Wonder", constellation:"The Paper Boat", constellationId:3, durationEstimateSec:255, paragraphs:["High in the night sky, ten warm stars formed the outline of a delicate paper boat sailing smoothly across the dark.","Grandparents loved pointing it out to children before bed, saying it carried sweet dreams from one hillside to the next.","Whenever a child closed their eyes and took three slow breaths, the starry paper boat dipped its sail in a quiet hello.","It drifted past the moon without making a sound, leaving a trail of calm stillness across the bedrooms below.","All night long, the Paper Boat constellation floated steadily overhead, keeping every dreamer safe."], moral:"Peaceful dreams are always waiting just behind our closed eyelids.", whisper:"What lovely dream would you like the Paper Boat to bring you tonight?" },
+
+      { id:"31", title:"The Banyan Tree's Evening Stories", ageTier:"6-8", mood:"Classic Indian Tales", constellation:"The Silver Banyan", constellationId:4, durationEstimateSec:260, paragraphs:["In the center of a quiet village stood a silver-barked banyan tree whose wide branches sheltered everyone from the afternoon sun.","At twilight, the village children gathered on a woven mat beneath its roots while Dadi told gentle stories of kindness and wonder.","The leaves overhead stayed completely still, as if the old tree itself were listening closely to every soft word.","When the story ended, the children yawned, thanked Dadi, and walked slowly home hand in hand with their parents.","The Silver Banyan stood watch over the sleeping village, its roots holding the earth warm and steady all night."], moral:"Stories shared with love connect us across every generation.", whisper:"What is your favorite bedtime story to hear again and again?" },
+      { id:"32", title:"The Baby Elephant's Soft Steps", ageTier:"3-5", mood:"Kindness & Courage", constellation:"The Silver Banyan", constellationId:4, durationEstimateSec:250, paragraphs:["Little Appu the baby elephant loved stomping in the dusty trail during the day, making big round footprints wherever he went.","When evening came, his herd walked past a meadow where tiny quail chicks had just gone to sleep in the tall grass.","Appu wanted to be a gentle neighbor, so he curled his trunk softly and placed each big padded foot down without making a single sound.","Not one blade of grass rustled, and the little chicks slept on peacefully.","Back under the sheltering banyan grove, Mama Elephant nuzzled Appu's ear proudly, and the gentle little elephant drifted off to sleep."], moral:"True strength is knowing how to be gentle and thoughtful.", whisper:"What is a gentle thing you did for someone today?" },
+      { id:"33", title:"The Peacock Who Folded His Feathers", ageTier:"3-5", mood:"Cozy Nature", constellation:"The Silver Banyan", constellationId:4, durationEstimateSec:245, paragraphs:["All afternoon, a young peacock named Neelam danced in the courtyard garden, fanning out his shimmering blue-and-gold tail for everyone to admire.","As the sun slipped below the orchard wall, Neelam felt a cozy tiredness settle into his wings.","He carefully folded his magnificent tail into a neat, quiet train and hopped gently up onto his favorite low branch.","In the dim twilight, he did not need to show off or dance; he simply rested among the soft leaves.","Tucking his head smoothly against his back, Neelam fell asleep under the calm evening stars."], moral:"We do not need to impress anyone at bedtime; we can simply be ourselves and rest.", whisper:"What makes you feel proud of being just yourself?" },
+      { id:"34", title:"The Warm Clay Lamp of Diwali Night", ageTier:"6-8", mood:"Classic Indian Tales", constellation:"The Silver Banyan", constellationId:4, durationEstimateSec:260, paragraphs:["After a joyful evening of sweets and family laughter, the neighborhood grew quiet and peaceful. On the veranda ledge, one small earthen diya still glowed with a steady amber flame.","Little Kavya sat beside her mother on the steps, watching how calm and unhurried the tiny flame looked in the still night air.","Her mother whispered that even after the celebration ends, the warmth of love stays glowing quietly inside our hearts.","Kavya smiled, feeling full of gratitude for her family, her home, and the peaceful silence of the night.","She climbed into bed with a warm heart and drifted smoothly into golden dreams."], moral:"The warmest light in the world is the love we carry in our hearts.", whisper:"What is one happy moment from today you want to keep in your heart?" },
+      { id:"35", title:"The Gentle Deer of the Moonlit Glade", ageTier:"3-5", mood:"Cozy Nature", constellation:"The Silver Banyan", constellationId:4, durationEstimateSec:245, paragraphs:["In a soft grassy clearing surrounded by tall sal trees, a spotted fawn walked quietly beside her mother as the moon rose.","The fawn nibbled a few tender blades of cool grass and took a slow sip from a clear forest spring.","Her mother found a sheltered hollow lined with dry fern leaves right beneath the wide banyan roots.","The little fawn folded her slender legs neatly and rested her chin against her mother's warm side.","Surrounded by the hush of the forest, the spotted fawn closed her dark eyes and slept deeply."], moral:"Nature always prepares a quiet, safe resting place when night arrives.", whisper:"If you were a little fawn, what would you dream about?" },
+      { id:"36", title:"The Potter's Smooth Wheel", ageTier:"6-8", mood:"Classic Indian Tales", constellation:"The Silver Banyan", constellationId:4, durationEstimateSec:260, paragraphs:["At the edge of the village, old Kaka Mohan shaped cool river clay on his wooden potter's wheel. Every afternoon, little Arjun loved watching the wheel spin smoothly round and round.","Kaka Mohan showed Arjun that if your hands are tense or hurried, the clay wobbles; but when your hands are calm and steady, a lovely round bowl appears effortlessly.","Before dusk, they set the finished clay cups neatly in a row to rest and dry under the cool veranda.","That night in bed, Arjun remembered the smooth, calm circle of the wheel and let his own hands rest open and relaxed.","With a quiet, steady breath, Arjun drifted peacefully off to sleep."], moral:"Calm hands and a patient heart create the loveliest things.", whisper:"Can you let your hands rest soft and open on your blanket?" },
+      { id:"37", title:"The Banyan Roots That Held Hands", ageTier:"3-5", mood:"Kindness & Courage", constellation:"The Silver Banyan", constellationId:4, durationEstimateSec:245, paragraphs:["Underneath the garden soil, the roots of the old banyan tree stretched out gently until they met the roots of a young mango sapling nearby.","Whenever the evening air grew chilly, the big roots shared cool water and steady warmth with the smaller tree.","The little mango sapling stood tall and unafraid, knowing it was never alone in the quiet dark.","Up above, their leaves swayed together in the same slow, peaceful rhythm.","All through the night, the two trees rested side by side under the watchful stars."], moral:"Supporting one another makes everyone feel safe and strong.", whisper:"Whose hand do you love holding the most?" },
+      { id:"38", title:"The Sleepy Honeybee's Golden Comb", ageTier:"3-5", mood:"Cozy Nature", constellation:"The Silver Banyan", constellationId:4, durationEstimateSec:245, paragraphs:["From sunrise until afternoon, little Bini the honeybee visited marigold blossoms, lavender sprigs, and sweet clover.","When the sky turned warm amber, Bini flew gently back to the cozy hive tucked high in the banyan branches.","Inside, the hive smelled of warm honey and beeswax, and all the other bees were settling down for the night.","Bini folded her delicate wings, rested her fuzzy head on a smooth wax cell, and let out a tiny sigh.","The hive grew completely quiet, humming only with the warmth of sleep until morning."], moral:"Working and playing with joy makes evening rest taste as sweet as honey.", whisper:"What sweet thing made you smile today?" },
+      { id:"39", title:"The Flute Player's Last Note", ageTier:"6-8", mood:"Classic Indian Tales", constellation:"The Silver Banyan", constellationId:4, durationEstimateSec:260, paragraphs:["Every evening at dusk, a shepherd sat beneath the Silver Banyan and played a slow, tender melody on his bamboo flute.","The sheep gathered close around him, chewing softly and settling into the cool meadow grass.","As the first stars blinked awake, the shepherd played softer and slower, letting each note float away into the quiet sky.","At last, he lowered the flute into his lap, and the silence that followed felt just as musical as the song.","Wrapped in his woolen shawl, the shepherd smiled at his sleeping flock and rested peacefully."], moral:"Quiet silence after a lovely day is its own gentle music.", whisper:"What peaceful sound makes you feel sleepy?" },
+      { id:"40", title:"The Little Mango Seed's Dream", ageTier:"6-8", mood:"Calm Wonder", constellation:"The Silver Banyan", constellationId:4, durationEstimateSec:255, paragraphs:["Tucked safely beneath a blanket of soft, dark soil lay a smooth mango seed waiting quietly for its time to grow.","It did not worry about how tall its branches would become or how many summers it would take.","Instead, it simply rested in the warm earth, drinking in the cool evening dew and dreaming of gentle green leaves.","Above the soil, the Silver Banyan cast a protective shadow over the little garden bed.","Safe, patient, and warm, the little seed slept soundly through the peaceful night."], moral:"Growing takes quiet rest and patience, one gentle day at a time.", whisper:"What is something wonderful you are looking forward to growing into?" },
+
+      { id:"41", title:"The Crescent Moon's Cozy Cradle", ageTier:"3-5", mood:"Calm Wonder", constellation:"The Moon Cradle", constellationId:5, durationEstimateSec:250, paragraphs:["High in the quiet velvet sky curved a slender crescent moon, shaped just like a cozy golden cradle.","Whenever a little star felt tired from twinkling, it hopped softly into the curve of the moon and curled up.","The Moon Cradle rocked ever so slowly—once to the left, and once to the right—without making a whisper of sound.","Down on Earth, sleepy children felt that same gentle stillness settle over their pillows.","Tucked safely inside the quiet night, the stars and the children drifted off together."], moral:"The night sky holds every dreamer with gentle care.", whisper:"Can you imagine rocking gently in a cozy moon cradle?" },
+      { id:"42", title:"Dadi's Warm Cardamom Milk", ageTier:"3-5", mood:"Classic Indian Tales", constellation:"The Moon Cradle", constellationId:5, durationEstimateSec:250, paragraphs:["Every night before bed, Dadi warmed a small brass cup of milk with a tiny pinch of fragrant green cardamom.","Little Maya held the warm cup with both hands, breathing in the sweet, cozy aroma before taking slow, careful sips.","Dadi sat beside her on the quilt and gently brushed Maya's hair, humming a soft old lullaby from her own childhood.","With every slow sip and gentle brush, Maya's busy daytime thoughts melted away like sugar.","When Dadi kissed her forehead goodnight, Maya was already halfway into a peaceful dream."], moral:"Simple bedtime traditions wrap us in warmth and love.", whisper:"What is your favorite part of getting ready for bed?" },
+      { id:"43", title:"The Little Bear Who Found His Pillow", ageTier:"3-5", mood:"Cozy Nature", constellation:"The Moon Cradle", constellationId:5, durationEstimateSec:245, paragraphs:["In a quiet pine cave lived a small brown bear cub named Bholu who loved soft things. Before sleep, he patted his mossy bed until it was just right.","He gathered a small mound of dry cedar needles and tucked them neatly under his round furry chin.","Outside the cave, the mountain stars shone steadily above the silent snow peaks.","Bholu let out a long, happy sigh, wiggled his toes once, and grew completely still.","Warm and snug inside his cave, the little bear slept peacefully until sunrise."], moral:"Taking a moment to get cozy helps our bodies know it is time for sleep.", whisper:"Are your toes warm and cozy under your blanket right now?" },
+      { id:"44", title:"The Blanket of Ten Thousand Wishes", ageTier:"6-8", mood:"Calm Wonder", constellation:"The Moon Cradle", constellationId:5, durationEstimateSec:260, paragraphs:["Long ago, a gentle weaver stitched a soft indigo quilt for her granddaughter, sewing a tiny golden thread for every kind wish she held in her heart.","One golden stitch was for peaceful sleep, another for curious mornings, and another for kind friendships.","Whenever the granddaughter pulled the quilt up to her chin, she felt surrounded by all those quiet, loving wishes.","She realized that every blanket tucked around a child at night is really woven out of love.","Smiling in the dark, she closed her eyes and drifted smoothly into restful sleep."], moral:"Love is the warmest blanket we can ever wrap around ourselves.", whisper:"What is one kind wish you have for tomorrow?" },
+      { id:"45", title:"The Sleepy Kitten on the Veranda", ageTier:"3-5", mood:"Cozy Nature", constellation:"The Moon Cradle", constellationId:5, durationEstimateSec:245, paragraphs:["On a woven cotton rug on the quiet veranda curled a tiny ginger kitten named Chintu. All day he had chased dancing shadows and rolled a ball of yarn.","Now his little pink nose twitched once as he tucked his paws neatly beneath his chest.","His soft purr grew slower and quieter, like a tiny motor winding gently down for the night.","The moon cast a pale amber square across the floor right beside his cozy rug.","With one tiny stretch of his whiskers, Chintu fell fast asleep in the peaceful hush."], moral:"After a day of curiosity and play, curling up quietly feels wonderful.", whisper:"Can you stretch once gently and then relax like a sleepy kitten?" },
+      { id:"46", title:"The Train That Carried Lullabies", ageTier:"6-8", mood:"Calm Wonder", constellation:"The Moon Cradle", constellationId:5, durationEstimateSec:260, paragraphs:["Far across the quiet hills glided a gentle night train with warm amber windows and velvet seats. It never blew a loud whistle; it simply hummed softly along the silver rails.","Inside its cozy sleeper cars, travelers rested beneath crisp cotton sheets while sleepy villages slipped silently past the windows.","The steady, gentle rhythm of the tracks rocked every passenger like a calm cradle.","Looking out at the Moon Cradle constellation overhead, a young traveler felt completely safe and at ease.","Before the train reached the next quiet valley, everyone aboard was fast asleep."], moral:"Steady, gentle rhythms carry us smoothly into deep rest.", whisper:"If you rode a cozy dream train tonight, where would it travel?" },
+      { id:"47", title:"The Gentle Gardener of Dreams", ageTier:"6-8", mood:"Kindness & Courage", constellation:"The Moon Cradle", constellationId:5, durationEstimateSec:260, paragraphs:["High among the clouds lived a quiet gardener who tended a meadow of soft glowing dream-flowers. Each evening, she watered them with cool starlight.","Whenever a child had a brave day or tried something new, a special warm golden blossom opened in her meadow.","She gently blew its soft petals down through the night sky so they would drift into the child's dreams.","There was no hurry in her garden—only calm breezes, warm amber light, and endless patience.","At last, the gardener hung up her watering can and rested beneath the Moon Cradle."], moral:"Every small act of courage and kindness blooms into peaceful dreams.", whisper:"What is one brave or kind thing you did today?" },
+      { id:"48", title:"The Little Cloud's Goodnight Hug", ageTier:"3-5", mood:"Calm Wonder", constellation:"The Moon Cradle", constellationId:5, durationEstimateSec:245, paragraphs:["At the end of the evening, a small fluffy cloud floated softly over the tall mountain peak and wrapped it in a gentle mist.","The mountain smiled, feeling the cool, soft hug settle around its rocky shoulders.","Below in the valley, the pine trees stood still and quiet, resting beneath the starry sky.","The little cloud whispered goodnight to the peaks, the trees, and every sleeping house below.","Everything in the valley sighed softly and drifted into deep, peaceful sleep."], moral:"A gentle goodnight hug makes the whole world feel peaceful.", whisper:"Who would you like to send a cozy goodnight hug to tonight?" },
+      { id:"49", title:"The Clock That Rested at Ten", ageTier:"6-8", mood:"Kindness & Courage", constellation:"The Moon Cradle", constellationId:5, durationEstimateSec:255, paragraphs:["In a cozy wooden hallway hung an old pendulum clock that ticked cheerfully all day long, reminding everyone when it was time for breakfast, school, and play.","When bedtime arrived, the little clock slowed its gentle swing so its soft tick-tock sounded like a calm breathing rhythm.","Breathe in... tick. Breathe out... tock. The whole house felt unhurried and serene.","There was nothing left to rush for, nowhere left to go, and nothing to worry about until morning.","Listening to the quiet hush of the hallway, the children closed their eyes and slept soundly."], moral:"At bedtime, we can let go of the clock and simply enjoy resting.", whisper:"Can you take one slow breath in, and one long, soft breath out?" },
+      { id:"50", title:"Goodnight to All Fifty Stars", ageTier:"3-5", mood:"Calm Wonder", constellation:"The Moon Cradle", constellationId:5, durationEstimateSec:260, paragraphs:["High above the sleeping world, fifty gentle stars glowed across five peaceful constellations—the Little Dipper, the Sleeping Owl, the Paper Boat, the Silver Banyan, and the Moon Cradle.","Each star held the memory of a quiet story, a kind heart, and a calm evening breath.","Nila the Sleepy Lantern Owl glided past them one last time, dimming her warm amber lantern to the softest ember.","One by one, the hills, the rivers, the gardens, and the bedrooms settled into pure, restful silence.","Close your eyes softly now, little dreamer. All fifty stars are watching over you until morning."], moral:"Every peaceful night is a bright star we carry gently into tomorrow.", whisper:"Which of our bedtime stars is your favorite tonight?" }
+    ];
+
+    const NILA_OPENINGS = {
+      "Calm Wonder": "Hoo... hello, little dreamer. I am Nila, the sleepy lantern owl. Let us tuck away our busy daytime thoughts and listen softly under the quiet stars.",
+      "Kindness & Courage": "Hoo... welcome to bedtime, dear friend. I am Nila. Rest your head on your pillow, take a calm breath, and let a gentle story warm your heart.",
+      "Cozy Nature": "Hoo... good evening, little one. I am Nila, perched quietly in the banyan leaves. The garden is hushed and ready for tonight's peaceful tale.",
+      "Classic Indian Tales": "Hoo... namaste, little dreamer. I am Nila, holding my warm amber lantern low. Settle beneath your blanket as we share a timeless, gentle story."
+    };
+    const NILA_CLOSING = "Hoo... I am dimming my little lantern now. Rest your eyes in pure silence. Goodnight, sweet dreamer.";
+
+    /*************************************************************************
+     * MODULE 3: HARDENING ENGINE (All 8 Back-Test Mobile & Browser Fixes)
+     *************************************************************************/
+    const Hardening = {
+      isAndroid: /Android/i.test(navigator.userAgent || ""),
+      isIOS: /iPad|iPhone|iPod/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1),
+      isStandalone: window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true,
+      isFileProtocol: window.location.protocol === "file:",
+      isSecure: !!window.isSecureContext && window.location.protocol !== "file:",
+      safariPrimed: false,
+      focusUrl: null,
+      focusPlaying: false,
+      storagePersisted: false,
+      audioSessionMode: "playback",
+
+      init() {
+        // Fix #3: Build 6-second silent PCM WAV (8000Hz, mono, 8-bit unsigned 0x80)
+        const wavBlob = this.buildSilentWavBlob(6, 8000);
+        this.focusUrl = URL.createObjectURL(wavBlob);
+        const focusEl = document.getElementById("silentFocusAudio");
+        focusEl.src = this.focusUrl;
+
+        // Fix #6: Set iOS audioSession to playback so audio bypasses physical mute switch
+        this.setAudioSession("playback");
+
+        // Fix #4: Show calm file:// notices if not in secure context
+        if (this.isFileProtocol || !this.isSecure) {
+          ["fileProtocolNoticePC", "fileProtocolNoticePack", "fileProtocolNoticeStudio"].forEach(id => {
+            document.getElementById(id)?.classList.remove("hidden");
+          });
+        }
+
+        // Fix #7: iOS Safari non-standalone install guide
+        if (this.isIOS && !this.isStandalone) {
+          document.getElementById("iosInstallGuide")?.classList.remove("hidden");
+        }
+
+        // Fix #7: Check initial storage persistence
+        this.checkStoragePersistence();
+
+        // Fix #5 & #8: Re-acquire Wake Lock & sync Wall-Clock Timer on visibilitychange
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") {
+            if (eyesClosedActive) requestWakeLock();
+            if (Routine.isRunning && !Routine.isPaused) Routine.syncWallClockNow();
+            this.updateDiagnosticsUI();
+          }
+        });
+
+        this.updateDiagnosticsUI();
+      },
+
+      // Fix #3: Standard 44-byte WAV header + 48,000 samples of 0x80 (silence)
+      buildSilentWavBlob(seconds = 6, sampleRate = 8000) {
+        const numSamples = seconds * sampleRate;
+        const buffer = new ArrayBuffer(44 + numSamples);
+        const view = new DataView(buffer);
+        const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + numSamples, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true); // PCM chunk size
+        view.setUint16(20, 1, true);  // PCM format
+        view.setUint16(22, 1, true);  // Mono
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate, true); // ByteRate (8-bit mono)
+        view.setUint16(32, 1, true);  // BlockAlign
+        view.setUint16(34, 8, true);  // BitsPerSample
+        writeStr(36, "data");
+        view.setUint32(40, numSamples, true);
+        new Uint8Array(buffer, 44).fill(0x80);
+        return new Blob([buffer], { type: "audio/wav" });
+      },
+
+      // Fix #2: Synchronous Mobile Safari / WebKit Gesture Priming
+      primeMobileAudioAndSpeech() {
+        try {
+          AudioEngine.ensureCtx();
+          if ("speechSynthesis" in window) {
+            NarrationEngine.intentionalSpeechCancel = true;
+            window.speechSynthesis.cancel();
+            const silentU = new SpeechSynthesisUtterance(" ");
+            silentU.volume = 0;
+            silentU.rate = 1;
+            window.speechSynthesis.speak(silentU);
+            setTimeout(() => { NarrationEngine.intentionalSpeechCancel = false; }, 120);
+          }
+          const focusEl = document.getElementById("silentFocusAudio");
+          if (focusEl && focusEl.paused) {
+            const p = focusEl.play();
+            if (p && typeof p.then === "function") {
+              p.then(() => { if (!Routine.isRunning) focusEl.pause(); }).catch(() => {});
+            }
+          }
+          this.safariPrimed = true;
+          this.updateDiagnosticsUI();
+        } catch {}
+      },
+
+      startFocusHolder() {
+        const el = document.getElementById("silentFocusAudio");
+        if (!el) return;
+        el.play().then(() => { this.focusPlaying = true; this.updateDiagnosticsUI(); }).catch(() => {});
+      },
+
+      stopFocusHolder() {
+        const el = document.getElementById("silentFocusAudio");
+        if (!el) return;
+        try { el.pause(); } catch {}
+        this.focusPlaying = false;
+        this.updateDiagnosticsUI();
+      },
+
+      setAudioSession(type) {
+        this.audioSessionMode = type;
+        try {
+          if ("audioSession" in navigator) navigator.audioSession.type = type;
+        } catch {}
+        this.updateDiagnosticsUI();
+      },
+
+      async checkStoragePersistence() {
+        try {
+          if (this.isSecure && navigator.storage?.persisted) {
+            this.storagePersisted = await navigator.storage.persisted();
+          }
+        } catch {}
+        this.updateDiagnosticsUI();
+      },
+
+      async requestStoragePersist() {
+        try {
+          if (this.isSecure && navigator.storage?.persist) {
+            this.storagePersisted = await navigator.storage.persist();
+          }
+        } catch {}
+        this.updateDiagnosticsUI();
+      },
+
+      updateDiagnosticsUI() {
+        const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+        set("diagContext", this.isFileProtocol ? "file:// (Safe)" : (this.isSecure ? "HTTPS / Secure" : "HTTP Local"));
+        set("diagStorage", this.storagePersisted ? "Protected" : "Standard");
+        set("diagAudioSession", "audioSession" in navigator ? this.audioSessionMode : "Default");
+        set("diagWakeLock", Routine.wakeLock ? "Active" : ("wakeLock" in navigator && this.isSecure ? "Standby" : "Unavailable"));
+        set("diagFocus", this.focusPlaying ? "Holding Focus" : "Ready (6s WAV)");
+        set("diagAndroid", this.isAndroid ? "Active Guard" : "Desktop/iOS");
+        set("diagSafariPrime", this.safariPrimed ? "Primed ✓" : "Waiting Tap");
+        set("diagWallClock", Routine.isRunning ? "Live Sync" : "Date.now() Sync");
+      }
+    };
+
+    /*************************************************************************
+     * MODULE 4: STATE & PERSISTENCE (localStorage + IndexedDB Vaults)
+     *************************************************************************/
+    const STORAGE_KEY = "moonbeam_tales_v6_hardened";
+    const DEFAULT_STATE = {
+      selectedStoryId: "01",
+      preset: "full",
+      litStars: [],
+      favorites: [],
+      preferFamilyVoice: true,
+      settings: {
+        nilaEnabled: true,
+        readAlongEnabled: true,
+        whisperEnabled: true,
+        chimeEnabled: true,
+        decelerationEnabled: true,
+        baseSpeed: 0.92,
+        voiceURI: "",
+        geminiKey: ""
+      }
+    };
+
+    let appState = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const p = JSON.parse(raw);
+        return { ...DEFAULT_STATE, ...p, settings: { ...DEFAULT_STATE.settings, ...(p.settings || {}) } };
+      } catch { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+    })();
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {} }
+
+    function openIDB(dbName, storeName) {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = indexedDB.open(dbName, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(storeName)) req.result.createObjectStore(storeName, { keyPath: "storyId" });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
+    const FamilyVoiceDB = {
+      cache: new Map(),
+      async init() {
+        const db = await openIDB("MoonbeamFamilyVoicesDB", "voices");
+        if (!db) return;
+        return new Promise((resolve) => {
+          const req = db.transaction("voices", "readonly").objectStore("voices").getAll();
+          req.onsuccess = () => { (req.result || []).forEach(r => this.cache.set(r.storyId, r)); resolve(); };
+          req.onerror = () => resolve();
+        });
+      },
+      async put(record) {
+        this.cache.set(record.storyId, record);
+        await Hardening.requestStoragePersist();
+        const db = await openIDB("MoonbeamFamilyVoicesDB", "voices");
+        if (!db) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction("voices", "readwrite");
+          tx.objectStore("voices").put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      },
+      async remove(storyId) {
+        this.cache.delete(storyId);
+        const db = await openIDB("MoonbeamFamilyVoicesDB", "voices");
+        if (!db) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction("voices", "readwrite");
+          tx.objectStore("voices").delete(storyId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      },
+      get(storyId) { return this.cache.get(storyId) || null; },
+      list() { return Array.from(this.cache.values()).sort((a, b) => a.storyId.localeCompare(b.storyId)); }
+    };
+
+    const StudioAudioDB = {
+      cache: new Map(),
+      hostedAvailable: new Set(),
+      async init() {
+        const db = await openIDB("MoonbeamStudioAudioDB", "tracks");
+        if (!db) return;
+        return new Promise((resolve) => {
+          const req = db.transaction("tracks", "readonly").objectStore("tracks").getAll();
+          req.onsuccess = () => { (req.result || []).forEach(r => this.cache.set(r.storyId, r)); resolve(); };
+          req.onerror = () => resolve();
+        });
+      },
+      async put(record) {
+        this.cache.set(record.storyId, record);
+        await Hardening.requestStoragePersist();
+        const db = await openIDB("MoonbeamStudioAudioDB", "tracks");
+        if (!db) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction("tracks", "readwrite");
+          tx.objectStore("tracks").put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      },
+      async clear() {
+        this.cache.clear();
+        const db = await openIDB("MoonbeamStudioAudioDB", "tracks");
+        if (!db) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction("tracks", "readwrite");
+          tx.objectStore("tracks").clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      },
+      get(storyId) { return this.cache.get(storyId) || null; }
+    };
+
+    /*************************************************************************
+     * MODULE 5: PURE-SILENCE WARM MASTERING AUDIO ENGINE & SINGING-BOWL CHIME
+     *************************************************************************/
+    const AudioEngine = {
+      ctx: null,
+      activeAudioEl: null,
+      activeObjectUrl: null,
+
+      ensureCtx() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        return this.ctx;
+      },
+
+      // ONLY non-voice sound allowed: ultra-soft singing-bowl chime (2200 Hz LPF, 60ms attack)
+      playPhaseChime() {
+        if (!appState.settings.chimeEnabled) return;
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
+          const gain = ctx.createGain(), g2 = ctx.createGain(), lpf = ctx.createBiquadFilter();
+          osc1.type = "sine"; osc1.frequency.setValueAtTime(396, now);
+          osc2.type = "sine"; osc2.frequency.setValueAtTime(792, now);
+          g2.gain.setValueAtTime(0.14, now);
+          lpf.type = "lowpass"; lpf.frequency.setValueAtTime(2200, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.08, now + 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+          osc1.connect(lpf); osc2.connect(g2); g2.connect(lpf); lpf.connect(gain); gain.connect(ctx.destination);
+          osc1.start(now); osc2.start(now); osc1.stop(now + 3.3); osc2.stop(now + 3.3);
+        } catch {}
+      },
+
+      playMasteredSource(srcOrBlob, onEnded, onTimeUpdate) {
+        this.stopAudioElement();
+        const audio = new Audio();
+        audio.crossOrigin = "anonymous";
+        if (srcOrBlob instanceof Blob) {
+          this.activeObjectUrl = URL.createObjectURL(srcOrBlob);
+          audio.src = this.activeObjectUrl;
+        } else {
+          audio.src = srcOrBlob;
+        }
+        this.activeAudioEl = audio;
+        const ctx = this.ensureCtx();
+        if (ctx) {
+          try {
+            const source = ctx.createMediaElementSource(audio);
+            const hpf = ctx.createBiquadFilter(); hpf.type = "highpass"; hpf.frequency.value = 80;
+            const warmth = ctx.createBiquadFilter(); warmth.type = "peaking"; warmth.frequency.value = 220; warmth.Q.value = 0.9; warmth.gain.value = 2.0;
+            const lpf = ctx.createBiquadFilter(); lpf.type = "lowpass"; lpf.frequency.value = 4500;
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 3; comp.attack.value = 0.02; comp.release.value = 0.25;
+            source.connect(hpf); hpf.connect(warmth); warmth.connect(lpf); lpf.connect(comp); comp.connect(ctx.destination);
+          } catch {}
+        }
+        if (onTimeUpdate) audio.ontimeupdate = () => onTimeUpdate(audio.currentTime, audio.duration || 0);
+        audio.onended = () => { if (onEnded) onEnded(); };
+        audio.onerror = () => { if (onEnded) onEnded(true); };
+        audio.play().catch(() => { if (onEnded) onEnded(true); });
+        return audio;
+      },
+
+      pauseAudioElement() { if (this.activeAudioEl && !this.activeAudioEl.paused) this.activeAudioEl.pause(); },
+      resumeAudioElement() { if (this.activeAudioEl && this.activeAudioEl.paused) this.activeAudioEl.play().catch(() => {}); },
+      stopAudioElement() {
+        if (this.activeAudioEl) {
+          try { this.activeAudioEl.pause(); this.activeAudioEl.onended = null; this.activeAudioEl.ontimeupdate = null; this.activeAudioEl.src = ""; } catch {}
+          this.activeAudioEl = null;
+        }
+        if (this.activeObjectUrl) {
+          try { URL.revokeObjectURL(this.activeObjectUrl); } catch {}
+          this.activeObjectUrl = null;
+        }
+      }
+    };
+
+    /*************************************************************************
+     * MODULE 6: 5-TIER NARRATION ENGINE (With Fix #1 Android Pause/Resume)
+     *************************************************************************/
+    const NarrationEngine = {
+      voices: [],
+      isSpeaking: false,
+      isPaused: false,
+      cancelToken: 0,
+      intentionalSpeechCancel: false,
+      chromeKeepAlive: null,
+      geminiPrefetch: new Map(),
+      // Fix #1: Segment queue cursor for Android clean pause/resume
+      activeSegments: [],
+      currentSegmentIndex: 0,
+      onSegmentCompleteCallback: null,
+
+      initVoices() {
+        const load = () => {
+          if (!("speechSynthesis" in window)) return;
+          const all = window.speechSynthesis.getVoices() || [];
+          this.voices = all.slice().sort((a, b) => this.rankVoice(b) - this.rankVoice(a));
+          populateVoiceDropdown();
+        };
+        load();
+        if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = load;
+      },
+
+      rankVoice(v) {
+        let s = 0;
+        const n = (v.name || "").toLowerCase(), l = (v.lang || "").toLowerCase();
+        if (l.startsWith("en-in")) s += 100; else if (l.startsWith("en")) s += 20;
+        if (n.includes("neerja") && n.includes("online")) s += 60; else if (n.includes("neerja")) s += 45;
+        if (n.includes("google") && l.startsWith("en-in")) s += 40;
+        if (n.includes("lekha") || n.includes("heera") || n.includes("kavya") || n.includes("veena") || n.includes("female")) s += 30;
+        if (n.includes("natural") || n.includes("neural")) s += 25;
+        return s;
+      },
+
+      getSelectedBrowserVoice() {
+        if (appState.settings.voiceURI) {
+          const found = this.voices.find(v => v.voiceURI === appState.settings.voiceURI);
+          if (found) return found;
+        }
+        return this.voices[0] || null;
+      },
+
+      getActiveTierForStory(storyId) {
+        const fam = FamilyVoiceDB.get(storyId);
+        if (fam && appState.preferFamilyVoice) return { tier: "0", label: `Tier 0 • ${fam.narrator}`, source: fam };
+        const localStudio = StudioAudioDB.get(storyId);
+        if (localStudio) return { tier: "1A", label: "Tier 1A • Studio Offline", source: localStudio };
+        if (StudioAudioDB.hostedAvailable.has(storyId)) return { tier: "1B", label: "Tier 1B • Hosted Studio", source: `./audio/${storyId}.mp3` };
+        if (appState.settings.geminiKey && navigator.onLine) return { tier: "2", label: "Tier 2 • Gemini Aoede", source: null };
+        return { tier: "3", label: "Tier 3 • en-IN Voice", source: null };
+      },
+
+      stop() {
+        this.cancelToken++;
+        this.isSpeaking = false;
+        this.isPaused = false;
+        this.activeSegments = [];
+        this.currentSegmentIndex = 0;
+        this.onSegmentCompleteCallback = null;
+        AudioEngine.stopAudioElement();
+        if ("speechSynthesis" in window) {
+          this.intentionalSpeechCancel = true;
+          try { window.speechSynthesis.cancel(); } catch {}
+          setTimeout(() => { this.intentionalSpeechCancel = false; }, 150);
+        }
+        if (this.chromeKeepAlive) { clearInterval(this.chromeKeepAlive); this.chromeKeepAlive = null; }
+      },
+
+      pause() {
+        this.isPaused = true;
+        AudioEngine.pauseAudioElement();
+        if ("speechSynthesis" in window) {
+          if (Hardening.isAndroid) {
+            // Fix #1: Android Chrome pause() is broken; cancel cleanly and keep currentSegmentIndex
+            this.cancelToken++;
+            this.intentionalSpeechCancel = true;
+            try { window.speechSynthesis.cancel(); } catch {}
+            setTimeout(() => { this.intentionalSpeechCancel = false; }, 150);
+          } else {
+            try { window.speechSynthesis.pause(); } catch {}
+          }
+        }
+      },
+
+      resume() {
+        this.isPaused = false;
+        AudioEngine.resumeAudioElement();
+        if ("speechSynthesis" in window) {
+          if (Hardening.isAndroid && this.activeSegments.length > 0 && this.currentSegmentIndex < this.activeSegments.length) {
+            // Fix #1: Restart cleanly from saved currentSegmentIndex
+            const token = ++this.cancelToken;
+            this.runSegmentQueue(this.currentSegmentIndex, token);
+          } else {
+            try { window.speechSynthesis.resume(); } catch {}
+          }
+        }
+      },
+
+      // Plays an array of { text, rate, pitch, pauseMs, label, paraIdx, totalPara } segments
+      playSegments(segments, onDone) {
+        this.activeSegments = segments;
+        this.currentSegmentIndex = 0;
+        this.onSegmentCompleteCallback = onDone;
+        this.isSpeaking = true;
+        this.isPaused = false;
+        const token = ++this.cancelToken;
+        this.runSegmentQueue(0, token);
+      },
+
+      async runSegmentQueue(startIndex, token) {
+        for (let i = startIndex; i < this.activeSegments.length; i++) {
+          if (token !== this.cancelToken) return;
+          this.currentSegmentIndex = i;
+          const seg = this.activeSegments[i];
+          if (seg.label) document.getElementById("storySpeakerLabel").textContent = seg.label;
+          if (typeof seg.paraIdx === "number") highlightReadAlong(seg.paraIdx, seg.totalPara);
+
+          // Prefetch next segment if Tier 2 Gemini TTS
+          const apiKey = (appState.settings.geminiKey || "").trim();
+          if (apiKey && navigator.onLine && i + 1 < this.activeSegments.length) {
+            const nextTxt = this.activeSegments[i + 1].text;
+            if (!this.geminiPrefetch.has(nextTxt)) {
+              this.fetchGeminiTTS(nextTxt, apiKey).then(b => { if (b) this.geminiPrefetch.set(nextTxt, b); }).catch(() => {});
+            }
+          }
+
+          await this.speakTextChunk(seg.text, seg.rate, seg.pitch, token);
+          if (token !== this.cancelToken) return;
+          if (seg.pauseMs) await this.waitMs(seg.pauseMs, token);
+        }
+        if (token === this.cancelToken) {
+          this.isSpeaking = false;
+          const cb = this.onSegmentCompleteCallback;
+          this.activeSegments = [];
+          if (cb) cb();
+        }
+      },
+
+      async speakTextChunk(text, rate, pitch, token) {
+        if (token !== this.cancelToken) return;
+        const apiKey = (appState.settings.geminiKey || "").trim();
+        if (apiKey && navigator.onLine) {
+          try {
+            const blob = await this.fetchGeminiTTS(text, apiKey);
+            if (token !== this.cancelToken) return;
+            if (blob) {
+              await new Promise((resolve) => AudioEngine.playMasteredSource(blob, () => resolve()));
+              return;
+            }
+          } catch {}
+        }
+        await this.speakBrowserUtterance(text, rate, pitch, token);
+      },
+
+      async fetchGeminiTTS(text, apiKey) {
+        if (this.geminiPrefetch.has(text)) {
+          const c = this.geminiPrefetch.get(text);
+          this.geminiPrefetch.delete(text);
+          return c;
+        }
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Read in a warm, slow, soothing Indian English female bedtime voice: ${text}` }] }],
+            generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } } }
+          })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const part = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        if (!part?.data) return null;
+        const bin = atob(part.data), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: part.mimeType || "audio/wav" });
+      },
+
+      speakBrowserUtterance(text, rate, pitch, token) {
+        return new Promise((resolve) => {
+          if (!("speechSynthesis" in window) || token !== this.cancelToken) return resolve();
+          this.intentionalSpeechCancel = true;
+          try { window.speechSynthesis.cancel(); } catch {}
+          setTimeout(() => { this.intentionalSpeechCancel = false; }, 60);
+
+          const u = new SpeechSynthesisUtterance(text);
+          const v = this.getSelectedBrowserVoice();
+          if (v) u.voice = v;
+          u.lang = v?.lang || "en-IN";
+          u.rate = Math.max(0.75, Math.min(1.05, rate));
+          u.pitch = Math.max(0.92, Math.min(1.05, pitch));
+          u.onend = () => resolve();
+          u.onerror = (ev) => {
+            // Fix #1: Silently ignore intentional cancels / interrupted errors
+            if (this.intentionalSpeechCancel || ev?.error === "interrupted" || ev?.error === "canceled") return resolve();
+            resolve();
+          };
+
+          if (this.chromeKeepAlive) clearInterval(this.chromeKeepAlive);
+          this.chromeKeepAlive = setInterval(() => {
+            if (!this.isPaused && !Hardening.isAndroid && window.speechSynthesis.speaking) {
+              try { window.speechSynthesis.pause(); window.speechSynthesis.resume(); } catch {}
+            }
+          }, 10000);
+
+          window.speechSynthesis.speak(u);
+        });
+      },
+
+      waitMs(ms, token) {
+        return new Promise((resolve) => {
+          const start = Date.now();
+          const check = () => {
+            if (token !== this.cancelToken) return resolve();
+            if (!this.isPaused && Date.now() - start >= ms) return resolve();
+            setTimeout(check, 120);
+          };
+          check();
+        });
+      }
+    };
+
+    /*************************************************************************
+     * MODULE 7: WALL-CLOCK DYNAMIC 10-MINUTE ROUTINE (Fix #8 Zero Drift)
+     *************************************************************************/
+    const Routine = {
+      phase: "ready",
+      isRunning: false,
+      isPaused: false,
+      totalSec: 600,
+      remainingSec: 600,
+      budgets: { breathe: 60, story: 250, moral: 45, rest: 245 },
+      // Fix #8: Wall-clock anchors
+      sessionStartMs: 0,
+      sessionPausedAccumMs: 0,
+      pauseStartedMs: 0,
+      phaseStartMs: 0,
+      phasePausedAccumMs: 0,
+      tickTimer: null,
+      wakeLock: null,
+
+      getStory() { return STORY_LIBRARY.find(s => s.id === appState.selectedStoryId) || STORY_LIBRARY[0]; },
+
+      computeBudgets() {
+        const story = this.getStory();
+        const tierInfo = NarrationEngine.getActiveTierForStory(story.id);
+        let storyDur = story.durationEstimateSec;
+        if ((tierInfo.tier === "0" || tierInfo.tier === "1A") && tierInfo.source?.durationSec) {
+          storyDur = Math.round(tierInfo.source.durationSec);
+        } else {
+          storyDur = Math.round(story.durationEstimateSec * (0.92 / (appState.settings.baseSpeed || 0.92)));
+        }
+        const moralDur = appState.settings.whisperEnabled ? 45 : 25;
+        let breatheDur = 60, restDur = 0;
+        if (appState.preset === "story") {
+          breatheDur = 0; restDur = 0; this.totalSec = storyDur + moralDur;
+        } else if (appState.preset === "quick") {
+          breatheDur = 0; restDur = Math.max(30, 600 - (storyDur + moralDur)); this.totalSec = storyDur + moralDur + restDur;
+        } else {
+          if (storyDur + moralDur + 60 > 600) breatheDur = 30;
+          restDur = Math.max(30, 600 - (breatheDur + storyDur + moralDur));
+          this.totalSec = breatheDur + storyDur + moralDur + restDur;
+        }
+        this.budgets = { breathe: breatheDur, story: storyDur, moral: moralDur, rest: restDur };
+        if (!this.isRunning) this.remainingSec = this.totalSec;
+        updateTimelineUI();
+      },
+
+      start() {
+        Hardening.setAudioSession("playback");
+        this.computeBudgets();
+        this.isRunning = true;
+        this.isPaused = false;
+        this.sessionStartMs = Date.now();
+        this.sessionPausedAccumMs = 0;
+        this.pauseStartedMs = 0;
+        this.remainingSec = this.totalSec;
+        this.startWallClockLoop();
+        updateMediaSession(this.getStory(), "playing");
+        Hardening.updateDiagnosticsUI();
+
+        if (this.budgets.breathe > 0) this.enterBreathePhase();
+        else this.enterStoryPhase();
+      },
+
+      // Fix #8: 250ms wall-clock tick computed strictly from Date.now()
+      startWallClockLoop() {
+        if (this.tickTimer) clearInterval(this.tickTimer);
+        this.tickTimer = setInterval(() => this.syncWallClockNow(), 250);
+      },
+
+      syncWallClockNow() {
+        if (!this.isRunning || this.isPaused) return;
+        const now = Date.now();
+        const elapsedSec = (now - this.sessionStartMs - this.sessionPausedAccumMs) / 1000;
+        this.remainingSec = Math.max(0, Math.ceil(this.totalSec - elapsedSec));
+        updateClockDisplays();
+
+        if (this.phase === "breathe") {
+          const phaseElapsed = (now - this.phaseStartMs - this.phasePausedAccumMs) / 1000;
+          if (phaseElapsed >= this.budgets.breathe) {
+            this.enterStoryPhase();
+            return;
+          }
+          this.updateBreathVisual(phaseElapsed);
+        } else if (this.phase === "rest" && this.remainingSec <= 0) {
+          this.enterSweetDreams();
+        }
+      },
+
+      enterBreathePhase() {
+        this.phase = "breathe";
+        this.phaseStartMs = Date.now();
+        this.phasePausedAccumMs = 0;
+        Hardening.startFocusHolder();
+        showStageView("viewBreathe");
+        AudioEngine.playPhaseChime();
+        setPhaseLabel("Phase 1 • Settle & Breathe");
+        updatePlayPauseUI();
+        this.updateBreathVisual(0);
+      },
+
+      updateBreathVisual(phaseElapsedSec) {
+        const cycle = phaseElapsedSec % 12; // 4s inhale + 2s hold + 6s exhale
+        const orb = document.getElementById("breathOrb");
+        let cls = "inhale", prompt = "Breathe in softly...", sub = "Fill your tummy like a gentle balloon", count = Math.ceil(4 - cycle);
+        if (cycle >= 4 && cycle < 6) {
+          cls = "hold"; prompt = "Hold quietly..."; sub = "Feel the stillness of the night"; count = Math.ceil(6 - cycle);
+        } else if (cycle >= 6) {
+          cls = "exhale"; prompt = "Breathe out slowly..."; sub = "Let your shoulders rest heavy on the pillow"; count = Math.ceil(12 - cycle);
+        }
+        orb.className = "breath-orb " + cls;
+        document.getElementById("breathPrompt").textContent = prompt;
+        document.getElementById("breathSub").textContent = sub;
+        document.getElementById("breathCounter").textContent = Math.max(1, count);
+      },
+
+      enterStoryPhase() {
+        this.phase = "story";
+        this.phaseStartMs = Date.now();
+        this.phasePausedAccumMs = 0;
+        showStageView("viewStory");
+        AudioEngine.playPhaseChime();
+        setPhaseLabel("Phase 2 • Bedtime Story");
+        updatePlayPauseUI();
+
+        const story = this.getStory();
+        const tierInfo = NarrationEngine.getActiveTierForStory(story.id);
+        document.getElementById("storySpeakerLabel").textContent = `Playing • ${tierInfo.label}`;
+        renderReadAlong(story, 0);
+
+        // Tier 0 / 1A / 1B play native <audio> directly
+        if (tierInfo.tier === "0" || tierInfo.tier === "1A" || tierInfo.tier === "1B") {
+          Hardening.stopFocusHolder();
+          const src = tierInfo.tier === "1B" ? tierInfo.source : tierInfo.source.blob;
+          AudioEngine.playMasteredSource(
+            src,
+            () => { if (this.isRunning && this.phase === "story") this.enterMoralPhase(); },
+            (cur, dur) => {
+              if (dur > 0 && appState.settings.readAlongEnabled) {
+                const pIdx = Math.min(story.paragraphs.length - 1, Math.floor((cur / dur) * story.paragraphs.length));
+                highlightReadAlong(pIdx, story.paragraphs.length);
+              }
+            }
+          );
+          return;
+        }
+
+        // Tier 2 / Tier 3: Hold OS lock-screen focus with silent 6s WAV
+        Hardening.startFocusHolder();
+        const baseRate = appState.settings.baseSpeed || 0.92;
+        const decel = appState.settings.decelerationEnabled;
+        const segments = [];
+
+        if (appState.settings.nilaEnabled) {
+          segments.push({
+            text: NILA_OPENINGS[story.mood] || NILA_OPENINGS["Calm Wonder"],
+            rate: baseRate, pitch: 1.0, pauseMs: 1100,
+            label: "Nila, the Sleepy Lantern Owl"
+          });
+        }
+        const totalP = story.paragraphs.length;
+        story.paragraphs.forEach((p, idx) => {
+          const prog = idx / Math.max(1, totalP - 1);
+          segments.push({
+            text: p,
+            rate: decel ? baseRate * (1 - prog * 0.14) : baseRate,
+            pitch: decel ? 1.0 - prog * 0.05 : 0.99,
+            pauseMs: decel ? Math.round(1000 + prog * 1400) : 900,
+            label: `Narrating • ${tierInfo.label}`,
+            paraIdx: idx, totalPara: totalP
+          });
+        });
+
+        NarrationEngine.playSegments(segments, () => {
+          if (this.isRunning && this.phase === "story") this.enterMoralPhase();
+        });
+      },
+
+      enterMoralPhase() {
+        this.phase = "moral";
+        this.phaseStartMs = Date.now();
+        this.phasePausedAccumMs = 0;
+        Hardening.startFocusHolder();
+        showStageView("viewMoral");
+        AudioEngine.playPhaseChime();
+        setPhaseLabel("Phase 3 • Gentle Moral & Whisper");
+
+        const story = this.getStory();
+        document.getElementById("moralDisplay").textContent = story.moral;
+        const whisperCard = document.getElementById("whisperCard");
+        if (appState.settings.whisperEnabled) {
+          whisperCard.classList.remove("hidden");
+          document.getElementById("whisperDisplay").textContent = story.whisper;
+        } else {
+          whisperCard.classList.add("hidden");
+        }
+
+        const slowRate = Math.max(0.78, (appState.settings.baseSpeed || 0.92) * 0.86);
+        const segments = [{ text: `Tonight's gentle moral: ${story.moral}`, rate: slowRate, pitch: 0.96, pauseMs: 1400 }];
+        if (appState.settings.whisperEnabled) segments.push({ text: story.whisper, rate: slowRate * 0.96, pitch: 0.95, pauseMs: 1500 });
+        if (appState.settings.nilaEnabled) segments.push({ text: NILA_CLOSING, rate: slowRate * 0.95, pitch: 0.94, pauseMs: 800 });
+
+        NarrationEngine.playSegments(segments, () => {
+          if (!this.isRunning) return;
+          if (this.budgets.rest > 0 && this.remainingSec > 5) this.enterRestPhase();
+          else this.enterSweetDreams();
+        });
+      },
+
+      enterRestPhase() {
+        this.phase = "rest";
+        Hardening.startFocusHolder();
+        showStageView("viewRest");
+        setPhaseLabel("Phase 4 • Quiet Rest (Pure Silence)");
+        document.querySelectorAll(".read-para").forEach(el => el.classList.add("faded"));
+      },
+
+      enterSweetDreams() {
+        this.stopAllEngines();
+        this.phase = "done";
+        this.isRunning = false;
+        this.remainingSec = 0;
+        updateClockDisplays();
+        showStageView("viewSweetDreams");
+        setPhaseLabel("Sweet Dreams");
+        updatePlayPauseUI();
+        updateMediaSession(this.getStory(), "paused");
+        releaseWakeLock();
+
+        const story = this.getStory();
+        if (!appState.litStars.includes(story.id)) {
+          appState.litStars.push(story.id);
+          saveState();
+          renderConstellationSky();
+          renderLibrary();
+          updateDashboardCounts();
+        }
+        document.getElementById("sweetDreamsStarNote").textContent =
+          `Star #${story.id} in ${story.constellation} is now glowing softly (${appState.litStars.length} of 50).`;
+      },
+
+      togglePlayPause() {
+        if (!this.isRunning || this.phase === "ready" || this.phase === "done") {
+          this.start();
+          return;
+        }
+        this.isPaused = !this.isPaused;
+        if (this.isPaused) {
+          this.pauseStartedMs = Date.now();
+          NarrationEngine.pause();
+          Hardening.stopFocusHolder();
+          updateMediaSession(this.getStory(), "paused");
+        } else {
+          const pausedDelta = Date.now() - (this.pauseStartedMs || Date.now());
+          this.sessionPausedAccumMs += pausedDelta;
+          this.phasePausedAccumMs += pausedDelta;
+          NarrationEngine.resume();
+          if (this.phase === "breathe" || this.phase === "rest" || NarrationEngine.activeSegments.length > 0) {
+            Hardening.startFocusHolder();
+          }
+          updateMediaSession(this.getStory(), "playing");
+        }
+        updatePlayPauseUI();
+      },
+
+      reset() {
+        this.stopAllEngines();
+        this.phase = "ready";
+        this.isRunning = false;
+        this.isPaused = false;
+        this.computeBudgets();
+        showStageView("viewReady");
+        setPhaseLabel("Ready for bedtime");
+        updatePlayPauseUI();
+        updateClockDisplays();
+        updateMediaSession(this.getStory(), "none");
+        Hardening.updateDiagnosticsUI();
+      },
+
+      stopAllEngines() {
+        if (this.tickTimer) { clearInterval(this.tickTimer); this.tickTimer = null; }
+        NarrationEngine.stop();
+        Hardening.stopFocusHolder();
+      }
+    };
+
+    /*************************************************************************
+     * MODULE 8: MEDIA SESSION, WAKE LOCK & EYES-CLOSED CHILD LOCK
+     *************************************************************************/
+    function updateMediaSession(story, state) {
+      if (!("mediaSession" in navigator) || !story) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `${story.id}. ${story.title}`,
+          artist: "Moonbeam Tales",
+          album: `${story.constellation} • Pure Silence`
+        });
+        navigator.mediaSession.playbackState = state;
+        navigator.mediaSession.setActionHandler("play", () => { if (Routine.isPaused || !Routine.isRunning) Routine.togglePlayPause(); });
+        navigator.mediaSession.setActionHandler("pause", () => { if (Routine.isRunning && !Routine.isPaused) Routine.togglePlayPause(); });
+        navigator.mediaSession.setActionHandler("stop", () => Routine.reset());
+        navigator.mediaSession.setActionHandler("previoustrack", () => stepStory(-1));
+        navigator.mediaSession.setActionHandler("nexttrack", () => stepStory(1));
+      } catch {}
+    }
+
+    function stepStory(delta) {
+      const idx = STORY_LIBRARY.findIndex(s => s.id === appState.selectedStoryId);
+      const nextIdx = (idx + delta + STORY_LIBRARY.length) % STORY_LIBRARY.length;
+      selectStory(STORY_LIBRARY[nextIdx].id, false);
+    }
+
+    async function requestWakeLock() {
+      try {
+        if (Hardening.isSecure && "wakeLock" in navigator) {
+          Routine.wakeLock = await navigator.wakeLock.request("screen");
+          Routine.wakeLock.addEventListener("release", () => { Routine.wakeLock = null; Hardening.updateDiagnosticsUI(); });
+          Hardening.updateDiagnosticsUI();
+        }
+      } catch {}
+    }
+    function releaseWakeLock() {
+      try { if (Routine.wakeLock) { Routine.wakeLock.release(); Routine.wakeLock = null; Hardening.updateDiagnosticsUI(); } } catch {}
+    }
+
+    let eyesClosedActive = false;
+    function enterEyesClosedMode() {
+      eyesClosedActive = true;
+      document.getElementById("eyesClosedOverlay").classList.remove("hidden");
+      requestWakeLock();
+    }
+    function exitEyesClosedMode() {
+      eyesClosedActive = false;
+      document.getElementById("eyesClosedOverlay").classList.add("hidden");
+      releaseWakeLock();
+    }
+
+    function wireHoldButton(btn, durationMs, onProgress, onComplete) {
+      let raf = null, start = 0;
+      const cancel = () => { if (raf) cancelAnimationFrame(raf); raf = null; onProgress(0); };
+      const begin = (e) => {
+        e.preventDefault();
+        start = performance.now();
+        const step = (now) => {
+          const pct = Math.min(1, (now - start) / durationMs);
+          onProgress(pct);
+          if (pct >= 1) { cancel(); onComplete(); return; }
+          raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      };
+      btn.addEventListener("pointerdown", begin);
+      btn.addEventListener("pointerup", cancel);
+      btn.addEventListener("pointerleave", cancel);
+      btn.addEventListener("pointercancel", cancel);
+    }
+
+    /*************************************************************************
+     * MODULE 9: UI RENDERERS (Tonight, Sky, Library, Parent Corner)
+     *************************************************************************/
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.round(sec));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById("toastWrap");
+      document.getElementById("toastMsg").textContent = msg;
+      wrap.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => wrap.classList.remove("show"), 2800);
+    }
+
+    function showStageView(id) {
+      ["viewReady", "viewBreathe", "viewStory", "viewMoral", "viewRest", "viewSweetDreams"].forEach(v => {
+        document.getElementById(v).classList.toggle("hidden", v !== id);
+      });
+    }
+
+    function setPhaseLabel(txt) {
+      document.getElementById("phaseStatusLabel").textContent = txt;
+      document.getElementById("eyesClosedPhase").textContent = txt;
+    }
+
+    function updateClockDisplays() {
+      const t = fmtTime(Routine.remainingSec);
+      document.getElementById("headerTimerText").textContent = t;
+      document.getElementById("eyesClosedClock").textContent = t;
+      document.getElementById("headerTimerDot").classList.toggle("active", Routine.isRunning && !Routine.isPaused);
+    }
+
+    function updatePlayPauseUI() {
+      const icon = document.getElementById("playPauseIcon"), lbl = document.getElementById("playPauseLabel");
+      if (Routine.isRunning && !Routine.isPaused) { icon.textContent = "❚❚"; lbl.textContent = "Pause"; }
+      else if (Routine.isRunning && Routine.isPaused) { icon.textContent = "▶"; lbl.textContent = "Resume"; }
+      else { icon.textContent = "▶"; lbl.textContent = "Play"; }
+    }
+
+    function updateTimelineUI() {
+      const b = Routine.budgets, tot = Math.max(1, Routine.totalSec);
+      document.getElementById("segBreath").style.width = `${(b.breathe / tot) * 100}%`;
+      document.getElementById("segStory").style.width = `${(b.story / tot) * 100}%`;
+      document.getElementById("segMoral").style.width = `${(b.moral / tot) * 100}%`;
+      document.getElementById("segRest").style.width = `${(b.rest / tot) * 100}%`;
+      document.getElementById("durBreath").textContent = fmtTime(b.breathe);
+      document.getElementById("durStory").textContent = fmtTime(b.story);
+      document.getElementById("durMoral").textContent = fmtTime(b.moral);
+      document.getElementById("durRest").textContent = fmtTime(b.rest);
+      document.getElementById("totalBudgetLabel").textContent = `Total: ${fmtTime(Routine.totalSec)}`;
+      document.getElementById("presetStoryEst").textContent = `~${Math.max(1, Math.round((b.story + b.moral) / 60))} min`;
+      updateClockDisplays();
+    }
+
+    function renderTonightCard() {
+      const story = Routine.getStory();
+      const tierInfo = NarrationEngine.getActiveTierForStory(story.id);
+      document.getElementById("tonightConstellationBadge").textContent = story.constellation;
+      document.getElementById("tonightMoodBadge").textContent = story.mood;
+      document.getElementById("tonightAgeBadge").textContent = `Ages ${story.ageTier}`;
+      document.getElementById("tonightTierBadge").textContent = tierInfo.label;
+      document.getElementById("dashActiveTier").textContent = tierInfo.label;
+      document.getElementById("tonightTitle").textContent = `${story.id}. ${story.title}`;
+      document.getElementById("readyPreviewText").textContent = story.paragraphs[0];
+
+      const isFav = appState.favorites.includes(story.id);
+      document.getElementById("tonightFavBtn").classList.toggle("active", isFav);
+      document.getElementById("tonightFavIcon").setAttribute("fill", isFav ? "#e8b87d" : "none");
+
+      const fam = FamilyVoiceDB.get(story.id);
+      const bar = document.getElementById("voiceSourceBar");
+      if (fam) {
+        bar.classList.remove("hidden");
+        document.getElementById("voiceSourceLabel").textContent = `🎙 ${fam.narrator}'s voice (${fmtTime(fam.durationSec || 0)})`;
+        document.getElementById("useFamilyVoiceBtn").classList.toggle("active", appState.preferFamilyVoice);
+        document.getElementById("useStorytellerVoiceBtn").classList.toggle("active", !appState.preferFamilyVoice);
+      } else {
+        bar.classList.add("hidden");
+      }
+      document.querySelectorAll(".preset-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.preset === appState.preset));
+      Routine.computeBudgets();
+    }
+
+    function renderReadAlong(story, activeIdx) {
+      const box = document.getElementById("readAlongContainer");
+      box.innerHTML = "";
+      story.paragraphs.forEach((p, idx) => {
+        const div = document.createElement("div");
+        div.className = "read-para" + (idx === activeIdx && appState.settings.readAlongEnabled ? " active" : "");
+        div.textContent = p;
+        box.appendChild(div);
+      });
+      document.getElementById("storyParaCounter").textContent = `Paragraph ${activeIdx + 1} of ${story.paragraphs.length}`;
+    }
+
+    function highlightReadAlong(activeIdx, total) {
+      document.getElementById("storyParaCounter").textContent = `Paragraph ${activeIdx + 1} of ${total}`;
+      if (!appState.settings.readAlongEnabled) return;
+      document.querySelectorAll("#readAlongContainer .read-para").forEach((el, idx) => {
+        el.classList.toggle("active", idx === activeIdx);
+        el.classList.toggle("spoken", idx < activeIdx);
+        if (idx === activeIdx) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+
+    function selectStory(storyId, switchToTonight = true) {
+      if (Routine.isRunning) Routine.reset();
+      appState.selectedStoryId = storyId;
+      saveState();
+      renderTonightCard();
+      renderLibrary();
+      if (switchToTonight) switchTab("tonight");
+    }
+
+    // 50-Star Constellation Sky
+    let activeSkyFocus = "all", selectedStarId = null;
+    function renderSkyPills() {
+      const row = document.getElementById("skyFilterPills");
+      row.innerHTML = "";
+      [{ id: "all", label: "All Sky" }, ...CONSTELLATIONS.map(c => ({ id: String(c.id), label: c.name }))].forEach(item => {
+        const b = document.createElement("button");
+        b.className = "pill" + (activeSkyFocus === item.id ? " active" : "");
+        b.textContent = item.label;
+        b.onclick = () => {
+          activeSkyFocus = item.id;
+          const svg = document.getElementById("constellationSvg");
+          if (item.id === "all") {
+            svg.setAttribute("viewBox", "0 0 1000 540");
+            document.getElementById("skyFocusStatus").textContent = "All Sky";
+          } else {
+            const c = CONSTELLATIONS.find(x => String(x.id) === item.id);
+            svg.setAttribute("viewBox", c.viewBox);
+            document.getElementById("skyFocusStatus").textContent = c.name;
+          }
+          renderSkyPills();
+        };
+        row.appendChild(b);
+      });
+    }
+
+    function renderConstellationSky() {
+      const NS = "http://www.w3.org/2000/svg";
+      const dustL = document.getElementById("skyDustLayer");
+      const edgesL = document.getElementById("skyEdgesLayer");
+      const labelsL = document.getElementById("skyLabelsLayer");
+      const starsL = document.getElementById("skyStarsLayer");
+      dustL.innerHTML = ""; edgesL.innerHTML = ""; labelsL.innerHTML = ""; starsL.innerHTML = "";
+
+      for (let i = 0; i < 65; i++) {
+        const c = document.createElementNS(NS, "circle");
+        c.setAttribute("cx", ((i * 173 + 41) % 980) + 10);
+        c.setAttribute("cy", ((i * 97 + 29) % 520) + 10);
+        c.setAttribute("r", (i % 3 === 0 ? 1.1 : 0.7));
+        c.setAttribute("fill", "#5c3818");
+        c.setAttribute("opacity", "0.45");
+        dustL.appendChild(c);
+      }
+
+      CONSTELLATIONS.forEach((con) => {
+        const stories = STORY_LIBRARY.filter(s => s.constellationId === con.id);
+        const litSet = new Set(appState.litStars);
+        con.edges.forEach(([a, b]) => {
+          const line = document.createElementNS(NS, "line");
+          line.setAttribute("x1", con.coords[a][0]); line.setAttribute("y1", con.coords[a][1]);
+          line.setAttribute("x2", con.coords[b][0]); line.setAttribute("y2", con.coords[b][1]);
+          const bothLit = stories[a] && stories[b] && litSet.has(stories[a].id) && litSet.has(stories[b].id);
+          line.setAttribute("stroke", bothLit ? "#c88a4b" : "#2a1e12");
+          line.setAttribute("stroke-width", bothLit ? "1.3" : "0.9");
+          line.setAttribute("opacity", bothLit ? "0.8" : "0.55");
+          edgesL.appendChild(line);
+        });
+
+        const lbl = document.createElementNS(NS, "text");
+        lbl.setAttribute("x", con.labelPos.x); lbl.setAttribute("y", con.labelPos.y);
+        lbl.setAttribute("text-anchor", "middle"); lbl.setAttribute("fill", "#8f5c2c");
+        lbl.setAttribute("font-size", "12"); lbl.setAttribute("font-family", "Trebuchet MS, sans-serif");
+        lbl.textContent = con.name;
+        labelsL.appendChild(lbl);
+
+        stories.forEach((story, idx) => {
+          const [cx, cy] = con.coords[idx];
+          const isLit = litSet.has(story.id);
+          const hasFam = !!FamilyVoiceDB.get(story.id);
+          const g = document.createElementNS(NS, "g");
+          g.setAttribute("class", "sky-star-group");
+          g.onclick = () => openStarPreview(story);
+
+          if (isLit) {
+            const aura = document.createElementNS(NS, "circle");
+            aura.setAttribute("cx", cx); aura.setAttribute("cy", cy); aura.setAttribute("r", "13");
+            aura.setAttribute("fill", "url(#litStarGlow)"); aura.setAttribute("class", "star-lit-aura");
+            g.appendChild(aura);
+          }
+          if (hasFam) {
+            const ring = document.createElementNS(NS, "circle");
+            ring.setAttribute("cx", cx); ring.setAttribute("cy", cy); ring.setAttribute("r", "8.5");
+            ring.setAttribute("fill", "none"); ring.setAttribute("stroke", "#e8b87d");
+            ring.setAttribute("stroke-width", "1.1"); ring.setAttribute("opacity", "0.75");
+            g.appendChild(ring);
+          }
+          const core = document.createElementNS(NS, "circle");
+          core.setAttribute("cx", cx); core.setAttribute("cy", cy);
+          core.setAttribute("r", isLit ? "4.2" : "2.8");
+          core.setAttribute("fill", isLit ? "#e8b87d" : "#6e4620");
+          g.appendChild(core);
+
+          const hit = document.createElementNS(NS, "circle");
+          hit.setAttribute("cx", cx); hit.setAttribute("cy", cy); hit.setAttribute("r", "14");
+          hit.setAttribute("fill", "transparent");
+          g.appendChild(hit);
+          starsL.appendChild(g);
+        });
+      });
+
+      document.getElementById("skyFooterCount").textContent = `${appState.litStars.length} of 50 stars glowing softly`;
+    }
+
+    function openStarPreview(story) {
+      selectedStarId = story.id;
+      const isLit = appState.litStars.includes(story.id);
+      const fam = FamilyVoiceDB.get(story.id);
+      document.getElementById("previewStarMeta").textContent = `Star #${story.id} • ${story.constellation} • ${story.mood}${fam ? ` • 🎙 ${fam.narrator}` : ""}`;
+      document.getElementById("previewStarTitle").textContent = story.title;
+      document.getElementById("previewStarMoral").textContent = `Moral: ${story.moral}`;
+      document.getElementById("previewToggleLitBtn").textContent = isLit ? "Dim Star" : "Mark Star Lit";
+      document.getElementById("starPreviewCard").classList.remove("hidden");
+    }
+
+    // Library Renderer
+    let libMood = "All", libFavOnly = false, libFamilyOnly = false;
+    function renderMoodPills() {
+      const row = document.getElementById("moodFilterRow");
+      row.innerHTML = "";
+      ["All", "Calm Wonder", "Kindness & Courage", "Cozy Nature", "Classic Indian Tales"].forEach(m => {
+        const b = document.createElement("button");
+        b.className = "pill" + (libMood === m ? " active" : "");
+        b.textContent = m;
+        b.onclick = () => { libMood = m; renderMoodPills(); renderLibrary(); };
+        row.appendChild(b);
+      });
+    }
+
+    function renderLibrary() {
+      const q = (document.getElementById("librarySearchInput").value || "").trim().toLowerCase();
+      const age = document.getElementById("ageFilterSelect").value;
+      const con = document.getElementById("constellationFilterSelect").value;
+      const filtered = STORY_LIBRARY.filter(s => {
+        if (libMood !== "All" && s.mood !== libMood) return false;
+        if (age !== "all" && s.ageTier !== age) return false;
+        if (con !== "all" && String(s.constellationId) !== con) return false;
+        if (libFavOnly && !appState.favorites.includes(s.id)) return false;
+        if (libFamilyOnly && !FamilyVoiceDB.get(s.id)) return false;
+        if (q && !(s.title.toLowerCase().includes(q) || s.moral.toLowerCase().includes(q) || s.id.includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById("libraryResultCount").textContent = `${filtered.length} ${filtered.length === 1 ? "story" : "stories"}`;
+      const list = document.getElementById("libraryList");
+      list.innerHTML = "";
+      if (!filtered.length) {
+        list.innerHTML = `<div style="text-align:center; padding:24px; color:var(--amber-dim); font-size:12px;">No matching bedtime stories found.</div>`;
+        return;
+      }
+
+      filtered.forEach(s => {
+        const fam = FamilyVoiceDB.get(s.id);
+        const hasStudio = !!StudioAudioDB.get(s.id) || StudioAudioDB.hostedAvailable.has(s.id);
+        const isLit = appState.litStars.includes(s.id);
+        const row = document.createElement("div");
+        row.className = "story-row" + (s.id === appState.selectedStoryId ? " selected" : "");
+        row.innerHTML = `
+          <div class="story-row-main">
+            <div class="story-row-title">${isLit ? "✦ " : ""}${s.id}. ${s.title}</div>
+            <div class="story-row-meta">
+              <span>${s.constellation}</span> • <span>${s.mood}</span> • <span>Ages ${s.ageTier}</span>
+              ${fam ? `<span class="badge family">🎙 ${fam.narrator}</span>` : ""}
+              ${hasStudio ? `<span class="badge warm">Studio Offline</span>` : ""}
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm">Listen</button>
+        `;
+        row.querySelector(".story-row-main").onclick = () => selectStory(s.id, true);
+        row.querySelector("button").onclick = () => selectStory(s.id, true);
+        list.appendChild(row);
+      });
+    }
+
+    function updateDashboardCounts() {
+      const famCount = FamilyVoiceDB.list().length;
+      const studioIds = new Set([...StudioAudioDB.cache.keys(), ...StudioAudioDB.hostedAvailable]);
+      document.getElementById("dashFamilyCount").textContent = `${famCount} / 50`;
+      document.getElementById("dashStudioCount").textContent = `${studioIds.size} / 50`;
+      document.getElementById("dashStarsLit").textContent = `${appState.litStars.length} / 50`;
+      renderFamilyVaultList();
+    }
+
+    function renderFamilyVaultList() {
+      const list = FamilyVoiceDB.list();
+      document.getElementById("familyVaultStorage").textContent = `${list.length} recording${list.length === 1 ? "" : "s"}`;
+      const el = document.getElementById("familyVaultList");
+      el.innerHTML = "";
+      if (!list.length) {
+        el.innerHTML = `<div style="color:var(--amber-dim); font-size:11px;">No family voices recorded yet. Open Family Voice Studio above to record Mama, Papa, Dadi, or Nana.</div>`;
+        return;
+      }
+      list.forEach(rec => {
+        const story = STORY_LIBRARY.find(s => s.id === rec.storyId);
+        const item = document.createElement("div");
+        item.className = "toggle-row";
+        item.innerHTML = `
+          <div><strong>${rec.storyId}. ${story ? story.title : "Story"}</strong><span>🎙 ${rec.narrator} • ${fmtTime(rec.durationSec || 0)}</span></div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary btn-sm fv-play">▶</button>
+            <button class="btn btn-secondary btn-sm fv-del">✕</button>
+          </div>
+        `;
+        item.querySelector(".fv-play").onclick = () => AudioEngine.playMasteredSource(rec.blob);
+        item.querySelector(".fv-del").onclick = async () => {
+          await FamilyVoiceDB.remove(rec.storyId);
+          updateDashboardCounts(); renderTonightCard(); renderLibrary(); renderConstellationSky();
+          showToast("Removed family voice recording");
+        };
+        el.appendChild(item);
+      });
+    }
+
+    function populateVoiceDropdown() {
+      const sel = document.getElementById("voiceSelect");
+      if (!sel) return;
+      sel.innerHTML = "";
+      if (!NarrationEngine.voices.length) {
+        sel.innerHTML = `<option value="">Default System Voice (en-IN)</option>`;
+        return;
+      }
+      NarrationEngine.voices.slice(0, 20).forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.voiceURI === appState.settings.voiceURI) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    /*************************************************************************
+     * MODULE 10: FAMILY VOICE STUDIO (Fix #6 Mic Meter + Mute Switch + Fallback)
+     *************************************************************************/
+    const FamilyStudio = {
+      mediaRecorder: null,
+      micStream: null,
+      micCtx: null,
+      meterRaf: null,
+      chunks: [],
+      draftBlob: null,
+      draftDurationSec: 0,
+      recStartMs: 0,
+      recTimer: null,
+      selectedNarrator: "Mama",
+      tpSize: 15,
+
+      init() {
+        const sel = document.getElementById("studioStorySelect");
+        STORY_LIBRARY.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.id; opt.textContent = `${s.id}. ${s.title}`;
+          sel.appendChild(opt);
+        });
+        sel.onchange = () => this.renderTeleprompter();
+
+        document.querySelectorAll("#narratorPillRow .pill").forEach(btn => {
+          btn.onclick = () => {
+            document.querySelectorAll("#narratorPillRow .pill").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            this.selectedNarrator = btn.dataset.narrator;
+            document.getElementById("customNarratorInput").classList.toggle("hidden", this.selectedNarrator !== "Custom");
+          };
+        });
+
+        document.getElementById("tpSmallerBtn").onclick = () => { this.tpSize = Math.max(12, this.tpSize - 2); document.getElementById("studioTeleprompter").style.fontSize = this.tpSize + "px"; };
+        document.getElementById("tpLargerBtn").onclick = () => { this.tpSize = Math.min(24, this.tpSize + 2); document.getElementById("studioTeleprompter").style.fontSize = this.tpSize + "px"; };
+
+        document.getElementById("recStartStopBtn").onclick = () => this.toggleRecording();
+        document.getElementById("recPreviewBtn").onclick = () => { if (this.draftBlob) AudioEngine.playMasteredSource(this.draftBlob); };
+        document.getElementById("recSaveBtn").onclick = () => this.saveDraft();
+        document.getElementById("recDownloadBtn").onclick = () => {
+          if (!this.draftBlob) return;
+          const sid = document.getElementById("studioStorySelect").value;
+          downloadBlob(this.draftBlob, `moonbeam-family-${sid}.webm`);
+        };
+        document.getElementById("importVoiceNoteInput").onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          this.draftBlob = file;
+          this.draftDurationSec = await measureAudioBlobDuration(file);
+          document.getElementById("recStatusLabel").textContent = `Imported: ${file.name} (${fmtTime(this.draftDurationSec)})`;
+          this.showDraftActions(true);
+          e.target.value = "";
+        };
+      },
+
+      open() {
+        document.getElementById("studioStorySelect").value = appState.selectedStoryId;
+        this.renderTeleprompter();
+        this.showDraftActions(false);
+        document.getElementById("familyStudioModal").classList.remove("hidden");
+      },
+
+      close() {
+        if (this.mediaRecorder && this.mediaRecorder.state === "recording") this.stopRecording();
+        AudioEngine.stopAudioElement();
+        document.getElementById("familyStudioModal").classList.add("hidden");
+      },
+
+      renderTeleprompter() {
+        const sid = document.getElementById("studioStorySelect").value;
+        const s = STORY_LIBRARY.find(x => x.id === sid) || STORY_LIBRARY[0];
+        const tp = document.getElementById("studioTeleprompter");
+        tp.innerHTML = s.paragraphs.map(p => `<p>${p}</p>`).join("") +
+          `<p style="color:var(--amber-mid);"><strong>Moral:</strong> ${s.moral}</p>` +
+          `<p style="color:var(--amber-dim); font-style:italic;"><strong>Goodnight Whisper:</strong> ${s.whisper}</p>`;
+      },
+
+      showDraftActions(show) {
+        ["recPreviewBtn", "recSaveBtn", "recDownloadBtn"].forEach(id => document.getElementById(id).classList.toggle("hidden", !show));
+      },
+
+      async toggleRecording() {
+        if (this.mediaRecorder && this.mediaRecorder.state === "recording") { this.stopRecording(); return; }
+        if (!navigator.mediaDevices?.getUserMedia) {
+          showToast("Microphone requires HTTPS or localhost. Use Import Voice Note.");
+          return;
+        }
+        try {
+          // Fix #6: Switch iOS audioSession to play-and-record + fallback to { audio: true }
+          Hardening.setAudioSession("play-and-record");
+          try {
+            this.micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+          } catch {
+            this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          }
+
+          // Fix #6: Route micSource -> analyser -> zeroGain(0) -> destination so WebKit never flatlines
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            this.micCtx = new AC();
+            const src = this.micCtx.createMediaStreamSource(this.micStream);
+            const analyser = this.micCtx.createAnalyser();
+            analyser.fftSize = 256;
+            const zeroGain = this.micCtx.createGain();
+            zeroGain.gain.value = 0;
+            src.connect(analyser);
+            analyser.connect(zeroGain);
+            zeroGain.connect(this.micCtx.destination);
+            const data = new Uint8Array(analyser.frequencyBinCount);
+            const tickMeter = () => {
+              analyser.getByteTimeDomainData(data);
+              let peak = 0;
+              for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i] - 128));
+              document.getElementById("recMeterFill").style.width = Math.min(100, (peak / 64) * 100) + "%";
+              this.meterRaf = requestAnimationFrame(tickMeter);
+            };
+            tickMeter();
+          }
+
+          const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"].find(m => window.MediaRecorder?.isTypeSupported?.(m)) || "";
+          this.chunks = [];
+          this.mediaRecorder = mime ? new MediaRecorder(this.micStream, { mimeType: mime }) : new MediaRecorder(this.micStream);
+          this.mediaRecorder.ondataavailable = (e) => { if (e.data?.size) this.chunks.push(e.data); };
+          this.mediaRecorder.onstop = () => {
+            this.draftBlob = new Blob(this.chunks, { type: this.mediaRecorder.mimeType || "audio/webm" });
+            this.draftDurationSec = Math.max(1, Math.round((Date.now() - this.recStartMs) / 1000));
+            document.getElementById("recStatusLabel").textContent = `Recorded ${fmtTime(this.draftDurationSec)} — ready to preview or save`;
+            this.showDraftActions(true);
+            this.cleanupMic();
+          };
+          this.recStartMs = Date.now();
+          this.mediaRecorder.start();
+          document.getElementById("recStartStopBtn").textContent = "■ Stop Recording";
+          document.getElementById("recStatusLabel").textContent = "Recording softly...";
+          this.showDraftActions(false);
+          this.recTimer = setInterval(() => {
+            document.getElementById("recTimerLabel").textContent = fmtTime((Date.now() - this.recStartMs) / 1000);
+          }, 250);
+        } catch {
+          Hardening.setAudioSession("playback");
+          showToast("Could not access microphone. Check permissions or use Import Voice Note.");
+        }
+      },
+
+      stopRecording() {
+        if (this.mediaRecorder && this.mediaRecorder.state === "recording") this.mediaRecorder.stop();
+        document.getElementById("recStartStopBtn").textContent = "● Start Recording";
+      },
+
+      cleanupMic() {
+        if (this.recTimer) { clearInterval(this.recTimer); this.recTimer = null; }
+        if (this.meterRaf) { cancelAnimationFrame(this.meterRaf); this.meterRaf = null; }
+        document.getElementById("recMeterFill").style.width = "0%";
+        if (this.micStream) { this.micStream.getTracks().forEach(t => t.stop()); this.micStream = null; }
+        if (this.micCtx) { this.micCtx.close().catch(() => {}); this.micCtx = null; }
+        Hardening.setAudioSession("playback");
+      },
+
+      async saveDraft() {
+        if (!this.draftBlob) return;
+        const sid = document.getElementById("studioStorySelect").value;
+        const narrator = this.selectedNarrator === "Custom" ? (document.getElementById("customNarratorInput").value.trim() || "Family") : this.selectedNarrator;
+        await FamilyVoiceDB.put({ storyId: sid, narrator, blob: this.draftBlob, durationSec: this.draftDurationSec, mimeType: this.draftBlob.type, updatedAt: Date.now() });
+        updateDashboardCounts(); renderTonightCard(); renderLibrary(); renderConstellationSky();
+        showToast(`Saved ${narrator}'s voice for Story #${sid}`);
+      }
+    };
+
+    function measureAudioBlobDuration(blob) {
+      return new Promise((resolve) => {
+        const a = new Audio(), u = URL.createObjectURL(blob);
+        a.src = u;
+        a.onloadedmetadata = () => { const d = isFinite(a.duration) ? Math.round(a.duration) : 180; URL.revokeObjectURL(u); resolve(d); };
+        a.onerror = () => { URL.revokeObjectURL(u); resolve(180); };
+      });
+    }
+
+    /*************************************************************************
+     * MODULE 11: STEP 5 & 6 OFFLINE PACKS, PWA & PYTHON EXPORTS
+     *************************************************************************/
+    function downloadTextFile(text, filename, mime = "text/plain") {
+      downloadBlob(new Blob([text], { type: mime }), filename);
+    }
+    function downloadBlob(blob, filename) {
+      const a = document.createElement("a"), u = URL.createObjectURL(blob);
+      a.href = u; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 1000);
+    }
+
+    async function probeHostedStudioAudio() {
+      if (Hardening.isFileProtocol) { showToast("Hosted ./audio/ probing requires HTTPS or localhost."); return; }
+      let found = 0;
+      for (const s of STORY_LIBRARY) {
+        try {
+          const res = await fetch(`./audio/${s.id}.mp3`, { method: "HEAD" });
+          if (res.ok) { StudioAudioDB.hostedAvailable.add(s.id); found++; }
+        } catch {}
+      }
+      updateDashboardCounts(); renderTonightCard(); renderLibrary();
+      showToast(found ? `Found ${found} hosted studio tracks` : "No hosted ./audio/01.mp3–50.mp3 found yet");
+    }
+
+    async function cacheHostedPack(cid) {
+      if (!Hardening.isSecure || !("caches" in window)) { showToast("Cache API requires HTTPS or localhost."); return; }
+      const targets = cid === "all" ? STORY_LIBRARY : STORY_LIBRARY.filter(s => String(s.constellationId) === cid);
+      const wrap = document.getElementById("cacheProgressWrap");
+      const fill = document.getElementById("cacheProgressFill");
+      const txt = document.getElementById("cacheProgressText");
+      wrap.classList.remove("hidden");
+      let ok = 0;
+      const cache = await caches.open("moonbeam-studio-audio-v1");
+      for (let i = 0; i < targets.length; i++) {
+        const s = targets[i];
+        txt.textContent = `Caching ${i + 1}/${targets.length} (Story #${s.id})...`;
+        fill.style.width = `${((i + 1) / targets.length) * 100}%`;
+        try {
+          const res = await fetch(`./audio/${s.id}.mp3`);
+          if (res.ok) { await cache.put(`./audio/${s.id}.mp3`, res.clone()); StudioAudioDB.hostedAvailable.add(s.id); ok++; }
+        } catch {}
+      }
+      wrap.classList.add("hidden");
+      updateDashboardCounts(); renderTonightCard(); renderLibrary();
+      showToast(ok ? `Cached ${ok} studio tracks for Airplane Mode` : "No hosted MP3s found in ./audio/");
+    }
+
+    function exportGitHubManifestJson() {
+      const m = {
+        name: "Moonbeam Tales", short_name: "Moonbeam", start_url: "./index.html", display: "standalone",
+        background_color: "#000000", theme_color: "#000000", orientation: "portrait",
+        description: "Zero-blue-light, pure-silence 10-minute bedtime story ritual for children."
+      };
+      downloadTextFile(JSON.stringify(m, null, 2), "manifest.json", "application/json");
+    }
+
+    function exportServiceWorkerJs() {
+      const sw = `const SHELL_CACHE = 'moonbeam-shell-v1';\nconst AUDIO_CACHE = 'moonbeam-studio-audio-v1';\nconst SHELL_ASSETS = ['./', './index.html', './manifest.json'];\nself.addEventListener('install', e => { e.waitUntil(caches.open(SHELL_CACHE).then(c => c.addAll(SHELL_ASSETS))); self.skipWaiting(); });\nself.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });\nself.addEventListener('fetch', e => {\n  const url = new URL(e.request.url);\n  if (url.pathname.includes('/audio/')) {\n    e.respondWith(caches.open(AUDIO_CACHE).then(c => c.match(e.request).then(r => r || fetch(e.request))));\n    return;\n  }\n  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));\n});\n`;
+      downloadTextFile(sw, "sw.js", "application/javascript");
+    }
+
+    function exportReadmeMd() {
+      const md = `# Moonbeam Tales\n\nZero-blue-light OLED black, 100% pure-silence 10-minute bedtime story PWA.\n\n## Quick Deploy to GitHub Pages\n1. Rename \`moonbeam-tales.html\` to \`index.html\`.\n2. Place \`manifest.json\`, \`sw.js\`, and optional \`audio/01.mp3\`–\`50.mp3\` beside \`index.html\`.\n3. Push to GitHub and enable GitHub Pages (Settings → Pages).\n\n## Local Testing\nRun \`python -m http.server 8080\` and open \`http://localhost:8080/index.html\`.\n`;
+      downloadTextFile(md, "README.md", "text/markdown");
+    }
+
+    function exportStoriesManifestJson() {
+      const payload = { app: "Moonbeam Tales", version: "6.0", voiceTarget: "en-IN female studio bedtime", decelerationCurve: true, stories: STORY_LIBRARY };
+      downloadTextFile(JSON.stringify(payload, null, 2), "moonbeam-stories-manifest.json", "application/json");
+    }
+
+    function exportPythonGenerator() {
+      const py = `#!/usr/bin/env python3\n"""Batch Studio Audio Generator for Moonbeam Tales (01.mp3 - 50.mp3)\nSupports: --provider edge (en-IN-NeerjaNeural) | gemini (Aoede) | google (Chirp 3 HD en-IN)\nUsage: python generate_studio_audio.py --provider edge --manifest moonbeam-stories-manifest.json\n"""\nimport argparse, asyncio, json, os\nfrom pathlib import Path\n\ndef build_script(story):\n    return "\\n\\n".join(story["paragraphs"]) + f"\\n\\nTonight's gentle moral: {story['moral']}\\n\\n{story['whisper']}"\n\nasync def gen_edge(stories, out_dir):\n    import edge_tts\n    for s in stories:\n        out = out_dir / f"{s['id']}.mp3"\n        if out.exists(): continue\n        print(f"Generating {out.name} via Edge-TTS en-IN-NeerjaNeural...")\n        comm = edge_tts.Communicate(build_script(s), voice="en-IN-NeerjaNeural", rate="-12%", pitch="-2Hz")\n        await comm.save(str(out))\n\ndef main():\n    ap = argparse.ArgumentParser()\n    ap.add_argument("--provider", choices=["edge", "gemini", "google"], default="edge")\n    ap.add_argument("--manifest", default="moonbeam-stories-manifest.json")\n    ap.add_argument("--out", default="audio")\n    args = ap.parse_args()\n    data = json.loads(Path(args.manifest).read_text(encoding="utf-8"))\n    out_dir = Path(args.out); out_dir.mkdir(parents=True, exist_ok=True)\n    if args.provider == "edge":\n        asyncio.run(gen_edge(data["stories"], out_dir))\n    else:\n        print(f"Provider '{args.provider}': set GEMINI_API_KEY or GOOGLE_APPLICATION_CREDENTIALS and call the respective TTS SDK with build_script(story).")\n\nif __name__ == "__main__":\n    main()\n`;
+      downloadTextFile(py, "generate_studio_audio.py", "text/x-python");
+    }
+
+    /*************************************************************************
+     * MODULE 12: AMBIENT STARFIELD, NAVIGATION & EVENT WIRING
+     *************************************************************************/
+    function startAmbientStarfield() {
+      const canvas = document.getElementById("ambientStarCanvas");
+      const ctx = canvas.getContext("2d");
+      let stars = [];
+      const resize = () => {
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        stars = Array.from({ length: 42 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: Math.random() * 1.2 + 0.4, p: Math.random() * 6.28 }));
+      };
+      resize();
+      window.addEventListener("resize", resize);
+      const draw = () => {
+        if (!eyesClosedActive) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const s of stars) {
+            s.p += 0.006;
+            ctx.fillStyle = `rgba(232, 184, 125, ${0.08 + Math.sin(s.p) * 0.06})`;
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+          }
+        }
+        requestAnimationFrame(draw);
+      };
+      draw();
+    }
+
+    function switchTab(tab) {
+      ["tonight", "sky", "library"].forEach(t => {
+        document.getElementById("tab" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "sky") renderConstellationSky();
+      if (tab === "library") renderLibrary();
+    }
+
+    let parentMathAns = 23;
+    function openParentGate() {
+      const a = 11 + Math.floor(Math.random() * 9), b = 6 + Math.floor(Math.random() * 9);
+      parentMathAns = a + b;
+      document.getElementById("parentMathQuestion").textContent = `What is ${a} + ${b}?`;
+      document.getElementById("parentMathInput").value = "";
+      document.getElementById("parentMathError").classList.add("hidden");
+      document.getElementById("parentGateModal").classList.remove("hidden");
+    }
+    function openParentCorner() {
+      document.getElementById("parentGateModal").classList.add("hidden");
+      syncParentCornerControls();
+      Hardening.updateDiagnosticsUI();
+      updateDashboardCounts();
+      document.getElementById("parentCornerModal").classList.remove("hidden");
+    }
+
+    function syncParentCornerControls() {
+      const s = appState.settings;
+      document.getElementById("toggleNila").checked = s.nilaEnabled;
+      document.getElementById("toggleReadAlong").checked = s.readAlongEnabled;
+      document.getElementById("toggleWhisper").checked = s.whisperEnabled;
+      document.getElementById("toggleChime").checked = s.chimeEnabled;
+      document.getElementById("toggleDeceleration").checked = s.decelerationEnabled;
+      document.getElementById("geminiKeyInput").value = s.geminiKey || "";
+      document.querySelectorAll(".speed-opt").forEach(b => b.classList.toggle("active", Number(b.dataset.speed) === s.baseSpeed));
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("installPwaBtn")?.classList.remove("hidden");
+    });
+
+    window.addEventListener("online", () => document.getElementById("offlineStatusBar").classList.add("hidden"));
+    window.addEventListener("offline", () => document.getElementById("offlineStatusBar").classList.remove("hidden"));
+
+    window.onload = async () => {
+      Hardening.init();
+      await FamilyVoiceDB.init();
+      await StudioAudioDB.init();
+      NarrationEngine.initVoices();
+      FamilyStudio.init();
+      startAmbientStarfield();
+
+      if (!navigator.onLine) document.getElementById("offlineStatusBar").classList.remove("hidden");
+
+      // Register Service Worker safely on HTTPS/localhost
+      if (Hardening.isSecure && "serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+
+      // Navigation
+      document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+      // Fix #2: Synchronous gesture priming on Start, Play, and Test Voice
+      document.getElementById("startRoutineBtn").onclick = () => { Hardening.primeMobileAudioAndSpeech(); Routine.start(); };
+      document.getElementById("playPauseBtn").onclick = () => { Hardening.primeMobileAudioAndSpeech(); Routine.togglePlayPause(); };
+      document.getElementById("stopResetBtn").onclick = () => Routine.reset();
+      document.getElementById("skipBreathBtn").onclick = () => Routine.enterStoryPhase();
+      document.getElementById("openEyesClosedFromReady").onclick = enterEyesClosedMode;
+      document.getElementById("eyesClosedBtn").onclick = enterEyesClosedMode;
+      document.getElementById("viewSkyAfterStoryBtn").onclick = () => { Routine.reset(); switchTab("sky"); };
+      document.getElementById("resetAfterSweetDreamsBtn").onclick = () => Routine.reset();
+
+      // Favorite & Voice Source switcher
+      document.getElementById("tonightFavBtn").onclick = () => {
+        const id = appState.selectedStoryId;
+        const i = appState.favorites.indexOf(id);
+        if (i >= 0) appState.favorites.splice(i, 1); else appState.favorites.push(id);
+        saveState(); renderTonightCard(); renderLibrary();
+      };
+      document.getElementById("useFamilyVoiceBtn").onclick = () => { appState.preferFamilyVoice = true; saveState(); renderTonightCard(); };
+      document.getElementById("useStorytellerVoiceBtn").onclick = () => { appState.preferFamilyVoice = false; saveState(); renderTonightCard(); };
+
+      // Routine Presets
+      document.querySelectorAll(".preset-btn").forEach(b => {
+        b.onclick = () => { appState.preset = b.dataset.preset; saveState(); renderTonightCard(); };
+      });
+
+      // Child-Locked Eyes-Closed 2s Hold
+      const arc = document.getElementById("childUnlockArc");
+      wireHoldButton(document.getElementById("childUnlockBtn"), 2000, (p) => { arc.style.strokeDashoffset = String(238.76 * (1 - p)); }, exitEyesClosedMode);
+
+      // Parent Gate
+      document.getElementById("openParentGateBtn").onclick = openParentGate;
+      document.getElementById("closeParentGateBtn").onclick = () => document.getElementById("parentGateModal").classList.add("hidden");
+      wireHoldButton(document.getElementById("parentHoldBtn"), 2000, (p) => { document.getElementById("parentHoldFill").style.width = (p * 100) + "%"; }, openParentCorner);
+      document.getElementById("parentMathSubmit").onclick = () => {
+        if (Number(document.getElementById("parentMathInput").value) === parentMathAns) openParentCorner();
+        else document.getElementById("parentMathError").classList.remove("hidden");
+      };
+      document.getElementById("closeParentCornerBtn").onclick = () => document.getElementById("parentCornerModal").classList.add("hidden");
+
+      // Parent Corner Settings
+      const bindToggle = (id, key) => {
+        document.getElementById(id).onchange = (e) => { appState.settings[key] = e.target.checked; saveState(); Routine.computeBudgets(); };
+      };
+      bindToggle("toggleNila", "nilaEnabled");
+      bindToggle("toggleReadAlong", "readAlongEnabled");
+      bindToggle("toggleWhisper", "whisperEnabled");
+      bindToggle("toggleChime", "chimeEnabled");
+      bindToggle("toggleDeceleration", "decelerationEnabled");
+
+      document.getElementById("voiceSelect").onchange = (e) => { appState.settings.voiceURI = e.target.value; saveState(); };
+      document.querySelectorAll(".speed-opt").forEach(b => {
+        b.onclick = () => { appState.settings.baseSpeed = Number(b.dataset.speed); saveState(); syncParentCornerControls(); Routine.computeBudgets(); };
+      });
+      document.getElementById("geminiKeyInput").onchange = (e) => { appState.settings.geminiKey = e.target.value.trim(); saveState(); renderTonightCard(); };
+      document.getElementById("testVoiceBtn").onclick = () => {
+        Hardening.primeMobileAudioAndSpeech();
+        NarrationEngine.speakBrowserUtterance("Goodnight, little dreamer. Rest your eyes softly under the quiet stars.", appState.settings.baseSpeed, 0.99, ++NarrationEngine.cancelToken);
+      };
+
+      // Family Voice Studio
+      document.getElementById("openFamilyStudioBtn").onclick = () => { document.getElementById("parentCornerModal").classList.add("hidden"); FamilyStudio.open(); };
+      document.getElementById("closeFamilyStudioBtn").onclick = () => FamilyStudio.close();
+
+      // Bulk Studio Audio Import
+      document.getElementById("bulkStudioImportInput").onchange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        let imported = 0;
+        for (const f of files) {
+          const m = f.name.match(/(0[1-9]|[1-4][0-9]|50)/);
+          if (!m) continue;
+          const dur = await measureAudioBlobDuration(f);
+          await StudioAudioDB.put({ storyId: m[1], fileName: f.name, blob: f, durationSec: dur, updatedAt: Date.now() });
+          imported++;
+        }
+        e.target.value = "";
+        updateDashboardCounts(); renderTonightCard(); renderLibrary();
+        showToast(imported ? `Imported ${imported} studio tracks offline` : "Name files 01.mp3 through 50.mp3 to match stories");
+      };
+      document.getElementById("probeHostedAudioBtn").onclick = probeHostedStudioAudio;
+      document.getElementById("clearStudioCacheBtn").onclick = async () => {
+        await StudioAudioDB.clear();
+        if (Hardening.isSecure && "caches" in window) await caches.delete("moonbeam-studio-audio-v1").catch(() => {});
+        StudioAudioDB.hostedAvailable.clear();
+        updateDashboardCounts(); renderTonightCard(); renderLibrary();
+        showToast("Cleared offline studio audio cache");
+      };
+      document.querySelectorAll(".cache-pack-btn").forEach(b => b.onclick = () => cacheHostedPack(b.dataset.cacheCid));
+
+      // PWA Install & 1-Click Exports
+      document.getElementById("installPwaBtn").onclick = async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById("installPwaBtn").classList.add("hidden");
+      };
+      document.getElementById("dlManifestJsonBtn").onclick = exportGitHubManifestJson;
+      document.getElementById("dlSwJsBtn").onclick = exportServiceWorkerJs;
+      document.getElementById("dlReadmeMdBtn").onclick = exportReadmeMd;
+      document.getElementById("exportManifestBtn").onclick = exportStoriesManifestJson;
+      document.getElementById("dlPythonGenBtn").onclick = exportPythonGenerator;
+
+      // Sky Preview Card
+      document.getElementById("closeStarPreviewBtn").onclick = () => document.getElementById("starPreviewCard").classList.add("hidden");
+      document.getElementById("previewListenBtn").onclick = () => { if (selectedStarId) selectStory(selectedStarId, true); };
+      document.getElementById("previewToggleLitBtn").onclick = () => {
+        if (!selectedStarId) return;
+        const i = appState.litStars.indexOf(selectedStarId);
+        if (i >= 0) appState.litStars.splice(i, 1); else appState.litStars.push(selectedStarId);
+        saveState(); renderConstellationSky(); renderLibrary(); updateDashboardCounts();
+        openStarPreview(STORY_LIBRARY.find(s => s.id === selectedStarId));
+      };
+
+      // Reset Star Sky
+      document.getElementById("resetSkyInitBtn").onclick = () => document.getElementById("resetSkyConfirmBox").classList.remove("hidden");
+      document.getElementById("resetSkyCancelBtn").onclick = () => document.getElementById("resetSkyConfirmBox").classList.add("hidden");
+      document.getElementById("resetSkyConfirmBtn").onclick = () => {
+        appState.litStars = []; saveState();
+        document.getElementById("resetSkyConfirmBox").classList.add("hidden");
+        renderConstellationSky(); renderLibrary(); updateDashboardCounts();
+        showToast("All 50 stars dimmed gently");
+      };
+
+      // Library Filters
+      document.getElementById("librarySearchInput").oninput = renderLibrary;
+      document.getElementById("ageFilterSelect").onchange = renderLibrary;
+      document.getElementById("constellationFilterSelect").onchange = renderLibrary;
+      document.getElementById("favFilterBtn").onclick = (e) => { libFavOnly = !libFavOnly; e.target.classList.toggle("active", libFavOnly); renderLibrary(); };
+      document.getElementById("familyFilterBtn").onclick = (e) => { libFamilyOnly = !libFamilyOnly; e.target.classList.toggle("active", libFamilyOnly); renderLibrary(); };
+
+      // Initial Renders
+      renderMoodPills();
+      renderSkyPills();
+      renderTonightCard();
+      renderConstellationSky();
+      renderLibrary();
+      updateDashboardCounts();
+    };
+  </script>
+</body>
+</html>
