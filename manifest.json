@@ -1,0 +1,9 @@
+{
+  "name": "Moonbeam Tales",
+  "short_name": "Moonbeam",
+  "description": "Studio-voiced bedtime stories, 45-second breathing & personalized daily affirmations for ages 7-10.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000"
+}
