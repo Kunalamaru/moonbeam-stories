@@ -2280,18 +2280,24 @@
       setTimeout(() => URL.revokeObjectURL(u), 1000);
     }
 
-    async function probeHostedStudioAudio() {
-      if (Hardening.isFileProtocol) { showToast("Hosted ./audio/ probing requires HTTPS or localhost."); return; }
-      let found = 0;
-      for (const s of STORY_LIBRARY) {
-        try {
-          const res = await fetch(`./audio/${s.id}.mp3`, { method: "HEAD" });
-          if (res.ok) { StudioAudioDB.hostedAvailable.add(s.id); found++; }
-        } catch {}
-      }
-      updateDashboardCounts(); renderTonightCard(); renderLibrary();
-      showToast(found ? `Found ${found} hosted studio tracks` : "No hosted ./audio/01.mp3–50.mp3 found yet");
-    }
+    async function probeHostedStudioAudio(silent) {
+  if (Hardening.isFileProtocol) { if (!silent) showToast('Hosted ./audio/ probing requires HTTPS or localhost.'); return; }
+  const btn = document.getElementById('probeHostedAudioBtn');
+  const st = document.getElementById('studioVaultStatus');
+  if (btn) btn.textContent = 'Scanning 50 tracks...';
+  if (st) st.textContent = 'Checking hosted ./audio/01.mp3-50.mp3...';
+  let found = 0;
+  await Promise.all(STORY_LIBRARY.map(async s => {
+    try {
+      const res = await fetch(`./audio/${s.id}.mp3`, { method: 'HEAD', cache: 'no-store' });
+      if (res.ok) { StudioAudioDB.hostedAvailable.add(s.id); found++; }
+    } catch {}
+  }));
+  if (btn) btn.textContent = found ? `Scan Hosted ./audio/ (${found}/50)` : 'Scan Hosted ./audio/';
+  if (st) st.textContent = found ? `Ready: ${found} / 50 hosted studio tracks detected automatically.` : 'No hosted ./audio/01.mp3-50.mp3 found yet.';
+  updateDashboardCounts(); renderTonightCard(); renderLibrary();
+  if (!silent) showToast(found ? `Found ${found} hosted studio tracks` : 'No hosted ./audio/01.mp3-50.mp3 found yet');
+}
 
     async function cacheHostedPack(cid) {
       if (!Hardening.isSecure || !("caches" in window)) { showToast("Cache API requires HTTPS or localhost."); return; }
@@ -2515,7 +2521,7 @@
         updateDashboardCounts(); renderTonightCard(); renderLibrary();
         showToast(imported ? `Imported ${imported} studio tracks offline` : "Name files 01.mp3 through 50.mp3 to match stories");
       };
-      document.getElementById("probeHostedAudioBtn").onclick = probeHostedStudioAudio;
+      document.getElementById("probeHostedAudioBtn").onclick = () => probeHostedStudioAudio(false); if (!Hardening.isFileProtocol) setTimeout(() => probeHostedStudioAudio(true), 250);
       document.getElementById("clearStudioCacheBtn").onclick = async () => {
         await StudioAudioDB.clear();
         if (Hardening.isSecure && "caches" in window) await caches.delete("moonbeam-studio-audio-v1").catch(() => {});
