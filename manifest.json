@@ -1,9 +1,26 @@
 {
+  "id": "./",
   "name": "Moonbeam Tales",
   "short_name": "Moonbeam",
-  "description": "Studio-voiced bedtime stories, 45-second breathing & personalized daily affirmations for ages 7-10.",
+  "description": "Studio-voiced bedtime stories, 45-second breathing & personalised daily affirmations for ages 7-10.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#000000",
-  "theme_color": "#000000"
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23000000'/%3E%3Ccircle cx='96' cy='96' r='56' fill='%23e6a95c'/%3E%3Ccircle cx='116' cy='84' r='46' fill='%23000000'/%3E%3Ccircle cx='56' cy='54' r='4' fill='%23f4e6cf'/%3E%3Ccircle cx='144' cy='138' r='3.5' fill='%23f4e6cf'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23000000'/%3E%3Ccircle cx='256' cy='256' r='148' fill='%23e6a95c'/%3E%3Ccircle cx='308' cy='224' r='122' fill='%23000000'/%3E%3Ccircle cx='148' cy='144' r='10' fill='%23f4e6cf'/%3E%3Ccircle cx='384' cy='368' r='9' fill='%23f4e6cf'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

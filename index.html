@@ -21,6 +21,7 @@
       --muted: #a69279;
       --ok: #7fb069;
       --warn: #d89b48;
+      --danger: #d47a6a;
       --radius: 20px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       --font-serif: Georgia, "Times New Roman", serif;
@@ -53,23 +54,84 @@
       opacity: 0.85;
     }
 
+    /* Phase 1: Calm Night-Sky Splash Loader */
+    .boot-splash {
+      position: fixed; inset: 0; z-index: 200;
+      background: #000000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .boot-splash.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-moon-wrap {
+      position: relative; width: 96px; height: 96px;
+      display: grid; place-items: center; margin-bottom: 16px;
+    }
+    .splash-halo {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle, rgba(230,169,92,0.28) 0%, rgba(230,169,92,0) 70%);
+      animation: moonPulse 2.4s ease-in-out infinite;
+    }
+    .splash-moon {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 32%, #f8d493, #c48234);
+      box-shadow: 0 0 28px rgba(230,169,92,0.45);
+      display: grid; place-items: center; font-size: 26px;
+      position: relative; z-index: 1;
+    }
+    .splash-title {
+      font-family: var(--font-serif); font-size: 1.35rem; color: var(--cream);
+      letter-spacing: 0.4px; margin-bottom: 6px;
+    }
+    .splash-sub {
+      font-size: 0.82rem; color: var(--amber-soft);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .twinkle-dots span {
+      display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+      background: var(--amber); margin: 0 2px;
+      animation: twinkle 1.4s ease-in-out infinite;
+    }
+    .twinkle-dots span:nth-child(2) { animation-delay: 0.25s; }
+    .twinkle-dots span:nth-child(3) { animation-delay: 0.5s; }
+
+    @keyframes moonPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.55; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
     .app {
       position: relative; z-index: 1;
       max-width: 720px;
       margin: 0 auto;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom));
+      padding: max(16px, env(safe-area-inset-top)) 16px max(40px, env(safe-area-inset-bottom));
     }
+
+    /* Offline / Friendly Notice Banner */
+    .status-banner {
+      display: none;
+      align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(230,169,92,0.1);
+      border: 1px solid rgba(230,169,92,0.28);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: var(--cream);
+    }
+    .status-banner.show { display: flex; }
 
     /* Top Header */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; margin-bottom: 18px;
     }
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-moon {
-      width: 36px; height: 36px; border-radius: 50%;
+      width: 38px; height: 38px; border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #f6ca82, #b8782d);
       box-shadow: 0 0 18px rgba(230,169,92,0.35);
       display: grid; place-items: center; font-size: 18px; color: #160e05;
@@ -85,8 +147,9 @@
       border: 1px solid var(--border);
       color: var(--cream);
       border-radius: 999px;
-      padding: 8px 13px;
-      font-size: 0.82rem;
+      padding: 10px 14px;
+      min-height: 44px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px;
@@ -108,11 +171,11 @@
 
     .eyebrow {
       font-size: 0.72rem;
-      letter-spacing: 1.3px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
       color: var(--amber-soft);
       font-weight: 700;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
       margin-bottom: 8px;
     }
     .badge {
@@ -127,6 +190,7 @@
     }
     .badge.ok { background: rgba(127,176,105,0.14); color: #a7d48f; border-color: rgba(127,176,105,0.35); }
     .badge.warn { background: rgba(216,155,72,0.14); color: #e8b56b; border-color: rgba(216,155,72,0.35); }
+    .badge.soft { background: rgba(244,230,207,0.08); color: var(--cream); border-color: var(--border); }
 
     .story-title {
       font-family: var(--font-serif);
@@ -157,8 +221,8 @@
     }
     .mode-opt {
       border: none; background: transparent; color: var(--muted);
-      padding: 9px 10px; border-radius: 10px;
-      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      padding: 11px 10px; min-height: 44px; border-radius: 10px;
+      font-size: 0.84rem; font-weight: 600; cursor: pointer;
       transition: all 0.2s;
     }
     .mode-opt.active {
@@ -167,16 +231,18 @@
       box-shadow: inset 0 0 0 1px rgba(230,169,92,0.35);
     }
 
-    /* Buttons */
+    /* Buttons (Accessible >= 44px touch targets) */
     .btn {
       border: none; border-radius: 14px;
       padding: 13px 18px;
+      min-height: 48px;
       font-size: 0.96rem; font-weight: 700;
       cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       transition: transform 0.12s, opacity 0.2s, background 0.2s;
     }
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
       width: 100%;
       background: linear-gradient(135deg, #e7ae62 0%, #c8873c 100%);
@@ -189,13 +255,16 @@
       border: 1px solid var(--border);
     }
     .btn-secondary:hover { border-color: var(--amber-dim); }
-    .btn-sm { padding: 8px 13px; font-size: 0.82rem; border-radius: 11px; }
+    .btn-sm { padding: 10px 14px; min-height: 44px; font-size: 0.83rem; border-radius: 12px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
     /* Ritual Preview Strip */
     .ritual-steps {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
       margin-top: 14px;
+    }
+    @media (max-width: 460px) {
+      .ritual-steps { grid-template-columns: repeat(3, 1fr); }
     }
     .r-step {
       background: #0a0806;
@@ -226,9 +295,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 8px 13px;
+      padding: 10px 14px;
+      min-height: 44px;
       border-radius: 999px;
-      font-size: 0.8rem; font-weight: 600;
+      font-size: 0.82rem; font-weight: 600;
       cursor: pointer;
     }
     .c-tab.active {
@@ -250,38 +320,51 @@
     .story-item:hover { border-color: var(--amber-dim); background: #14100b; }
     .story-item.selected { border-color: var(--amber); background: #19130c; }
     .story-num {
-      width: 34px; height: 34px; border-radius: 10px;
+      width: 36px; height: 36px; border-radius: 10px;
       background: var(--surface-2); border: 1px solid var(--border);
       display: grid; place-items: center;
-      font-size: 0.8rem; font-weight: 700; color: var(--amber);
+      font-size: 0.82rem; font-weight: 700; color: var(--amber);
       flex-shrink: 0;
     }
     .story-info { flex: 1; min-width: 0; }
-    .story-info-title { font-weight: 700; font-size: 0.94rem; color: var(--cream); margin-bottom: 2px; }
+    .story-info-title { font-weight: 700; font-size: 0.95rem; color: var(--cream); margin-bottom: 3px; }
     .story-info-sub { font-size: 0.76rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
-    .star-flag { font-size: 1.05rem; flex-shrink: 0; opacity: 0.35; }
+    .star-flag { font-size: 1.1rem; flex-shrink: 0; opacity: 0.32; }
     .star-flag.lit { opacity: 1; filter: drop-shadow(0 0 6px rgba(230,169,92,0.65)); }
 
-    /* Fullscreen Bedtime Player Overlay */
+    /* =========================================================================
+       PHASE 2: FULLSCREEN BEDTIME PLAYER & CALM ENHANCEMENTS
+       ========================================================================= */
     .overlay {
       position: fixed; inset: 0; z-index: 50;
       background: #000000;
       display: none; flex-direction: column;
-      padding: max(18px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+      padding: max(14px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
       overflow-y: auto;
     }
     .overlay.open { display: flex; }
 
+    /* Gradual End-of-Bedtime Screen Dimming Curtain (non-blocking) */
+    .dim-curtain {
+      position: fixed; inset: 0; z-index: 65;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 2.2s ease;
+    }
+
+    .player-header {
+      max-width: 680px; width: 100%; margin: 0 auto 10px;
+    }
     .player-top {
-      max-width: 680px; width: 100%; margin: 0 auto 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
     }
-    .phase-pills {
-      display: flex; gap: 6px; flex-wrap: wrap;
-    }
+    .phase-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .p-pill {
       font-size: 0.72rem; padding: 4px 10px; border-radius: 999px;
       border: 1px solid var(--border); color: var(--muted);
+      transition: border-color 0.4s, color 0.4s, background 0.4s;
     }
     .p-pill.active {
       border-color: var(--amber); color: var(--amber); background: rgba(230,169,92,0.14);
@@ -289,49 +372,92 @@
     }
     .p-pill.done { color: #90be78; border-color: rgba(127,176,105,0.35); }
 
+    /* Visual Bedtime Journey Progress Indicator */
+    .journey-wrap {
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .journey-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.72rem; color: var(--muted);
+    }
+    .journey-track {
+      width: 100%; height: 4px; border-radius: 999px;
+      background: #17120d; overflow: hidden;
+    }
+    .journey-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #8a6435, #e6a95c);
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+
+    /* Smooth Stage Container with Gentle Fade Transitions */
     .player-stage {
       max-width: 680px; width: 100%; margin: auto;
       display: flex; flex-direction: column; align-items: center;
       text-align: center;
-      padding: 16px 6px;
+      padding: 12px 4px;
+      transition: opacity 0.65s ease;
     }
+    .player-stage.fading { opacity: 0.08; }
 
-    /* Breathing Orb (45s) */
-    .breath-wrap {
-      position: relative; width: 220px; height: 220px;
-      display: grid; place-items: center; margin: 16px auto 20px;
+    /* Phase 2: Animated Expanding & Contracting Crescent Moon Breathing Guide */
+    .breath-moon-stage {
+      position: relative; width: 244px; height: 244px;
+      display: grid; place-items: center; margin: 12px auto 16px;
     }
-    .breath-ring {
-      position: absolute; inset: 0; border-radius: 50%;
-      border: 1.5px solid rgba(230,169,92,0.28);
+    .breath-outer-ring {
+      position: absolute; inset: 4px; border-radius: 50%;
+      border: 1px solid rgba(230,169,92,0.18);
+      transition: transform 4.2s ease-in-out, opacity 3.8s ease-in-out;
     }
-    .breath-orb {
-      width: 120px; height: 120px; border-radius: 50%;
-      background: radial-gradient(circle at 38% 35%, rgba(246,202,130,0.85), rgba(184,120,45,0.35) 68%, rgba(230,169,92,0.05) 100%);
-      box-shadow: 0 0 42px rgba(230,169,92,0.35);
-      transition: transform 3.8s ease-in-out, opacity 1s ease;
+    .breath-glow-halo {
+      position: absolute; width: 170px; height: 170px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(230,169,92,0.32) 0%, rgba(230,169,92,0.08) 52%, rgba(230,169,92,0) 74%);
+      transition: transform 4.2s ease-in-out, opacity 3.8s ease-in-out;
     }
-    .breath-orb.inhale { transform: scale(1.62); }
-    .breath-orb.hold { transform: scale(1.62); }
-    .breath-orb.exhale { transform: scale(0.95); }
+    .breath-moon-svg {
+      position: relative; z-index: 2;
+      width: 112px; height: 112px;
+      filter: drop-shadow(0 0 18px rgba(230,169,92,0.42));
+      transition: transform 4.2s ease-in-out, filter 3.8s ease-in-out;
+      will-change: transform;
+    }
+    .breath-moon-stage.inhale .breath-moon-svg {
+      transform: scale(1.42) rotate(-4deg);
+      filter: drop-shadow(0 0 34px rgba(246,202,130,0.68));
+    }
+    .breath-moon-stage.inhale .breath-glow-halo { transform: scale(1.38); opacity: 1; }
+    .breath-moon-stage.inhale .breath-outer-ring { transform: scale(1.06); opacity: 0.75; }
 
-    .breath-cue {
-      font-family: var(--font-serif); font-size: 1.35rem; color: var(--amber); margin-bottom: 6px;
+    .breath-moon-stage.hold .breath-moon-svg {
+      transform: scale(1.45) rotate(-4deg);
+      filter: drop-shadow(0 0 38px rgba(246,202,130,0.75));
     }
+    .breath-moon-stage.hold .breath-glow-halo { transform: scale(1.42); opacity: 1; }
+    .breath-moon-stage.hold .breath-outer-ring { transform: scale(1.07); opacity: 0.85; }
+
+    .breath-moon-stage.exhale .breath-moon-svg {
+      transform: scale(0.92) rotate(3deg);
+      filter: drop-shadow(0 0 14px rgba(230,169,92,0.28));
+    }
+    .breath-moon-stage.exhale .breath-glow-halo { transform: scale(0.86); opacity: 0.45; }
+    .breath-moon-stage.exhale .breath-outer-ring { transform: scale(0.95); opacity: 0.35; }
+
+    .breath-cue { font-family: var(--font-serif); font-size: 1.38rem; color: var(--amber); margin-bottom: 4px; }
+    .breath-subcue { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
     .breath-timer {
-      font-size: 2.2rem; font-weight: 700; letter-spacing: 1px; color: var(--cream);
+      font-size: 2.15rem; font-weight: 700; letter-spacing: 1px; color: var(--cream);
       font-variant-numeric: tabular-nums;
     }
 
     /* Story Stage */
     .story-stage-title {
-      font-family: var(--font-serif); font-size: 1.55rem; margin: 4px 0 8px; color: var(--cream);
+      font-family: var(--font-serif); font-size: 1.48rem; margin: 4px 0 8px; color: var(--cream);
     }
-    .progress-wrap {
-      width: 100%; max-width: 520px; margin: 18px 0 10px;
-    }
+    .progress-wrap { width: 100%; max-width: 540px; margin: 14px 0 8px; }
     .progress-bar {
-      width: 100%; height: 7px; border-radius: 999px;
+      width: 100%; height: 10px; border-radius: 999px;
       background: #1d1610; overflow: hidden; cursor: pointer;
     }
     .progress-fill {
@@ -346,25 +472,109 @@
       font-variant-numeric: tabular-nums;
     }
 
+    /* Friendly Audio Unavailable / Retry Card */
+    .friendly-alert {
+      width: 100%; max-width: 540px;
+      background: #140f0a;
+      border: 1px solid rgba(230,169,92,0.38);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin: 10px 0;
+      text-align: left;
+    }
+    .friendly-alert-title { font-weight: 700; color: var(--amber); font-size: 0.94rem; margin-bottom: 4px; }
+    .friendly-alert-msg { font-size: 0.84rem; color: #d7c5a8; margin: 0 0 12px; line-height: 1.5; }
+
+    /* Phase 2: Paragraph-Highlighted Read-Along Box */
     .read-along-box {
       width: 100%; max-width: 600px;
-      max-height: 34vh; overflow-y: auto;
+      max-height: 36vh; overflow-y: auto;
       text-align: left;
+      background: #0a0806;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 12px 0;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      line-height: 1.72;
+      scroll-behavior: smooth;
+    }
+    .ra-para {
+      margin: 0 0 10px;
+      padding: 8px 12px;
+      border-left: 3px solid transparent;
+      border-radius: 0 10px 10px 0;
+      color: #8f7e68;
+      transition: color 0.45s ease, background 0.45s ease, border-color 0.45s ease;
+      cursor: pointer;
+    }
+    .ra-para.para-past { color: #9c8a72; }
+    .ra-para.para-active {
+      color: #f8ecd9;
+      background: rgba(230,169,92,0.1);
+      border-left-color: var(--amber);
+    }
+    .ra-moral {
+      border-top: 1px solid var(--border);
+      padding: 12px 12px 6px;
+      margin-top: 8px;
+      border-left: 3px solid transparent;
+      border-radius: 0 10px 10px 0;
+      color: var(--amber-dim);
+      font-style: italic;
+      transition: color 0.45s ease, background 0.45s ease, border-color 0.45s ease;
+    }
+    .ra-moral.para-active {
+      color: var(--amber);
+      background: rgba(230,169,92,0.1);
+      border-left-color: var(--amber);
+    }
+
+    /* Phase 2: Volume, Mute & Sleep Timer Dock */
+    .player-utility-dock {
+      max-width: 560px; width: 100%;
+      margin: 14px auto 0;
       background: #0b0907;
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px 18px;
-      margin: 14px 0;
-      font-family: var(--font-serif);
-      font-size: 0.98rem;
-      line-height: 1.7;
-      color: #d8c6aa;
+      padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .read-along-box p { margin: 0 0 12px; }
-    .read-along-moral {
-      border-top: 1px solid var(--border);
-      padding-top: 12px; margin-top: 10px;
-      color: var(--amber); font-style: italic;
+    .utility-row {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .vol-control {
+      display: flex; align-items: center; gap: 10px; flex: 1; min-width: 190px;
+    }
+    .mute-btn {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--cream); border-radius: 10px;
+      min-width: 44px; min-height: 44px;
+      font-size: 1rem; cursor: pointer; display: grid; place-items: center;
+    }
+    .mute-btn.muted { border-color: var(--warn); color: var(--warn); }
+    .vol-slider {
+      flex: 1; accent-color: var(--amber); height: 6px; cursor: pointer;
+    }
+    .vol-pct {
+      font-size: 0.76rem; color: var(--muted); min-width: 34px; text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sleep-timer-group {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .sleep-lbl { font-size: 0.75rem; color: var(--muted); margin-right: 2px; }
+    .st-pill {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 999px;
+      padding: 6px 11px; min-height: 36px;
+      font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .st-pill.active {
+      border-color: var(--amber); color: var(--amber); background: rgba(230,169,92,0.14);
     }
 
     /* Affirmation Stage */
@@ -373,41 +583,67 @@
       background: linear-gradient(180deg, #16110b 0%, #0b0907 100%);
       border: 1px solid rgba(230,169,92,0.35);
       border-radius: 22px;
-      padding: 32px 24px;
-      margin: 16px 0;
+      padding: 30px 24px;
+      margin: 14px 0;
       box-shadow: 0 0 40px rgba(230,169,92,0.12);
     }
     .aff-text {
       font-family: var(--font-serif);
-      font-size: 1.55rem;
+      font-size: 1.52rem;
       line-height: 1.4;
       color: var(--cream);
       min-height: 74px;
       display: grid; place-items: center;
     }
-    .aff-dots {
-      display: flex; justify-content: center; gap: 10px; margin-top: 18px;
-    }
-    .aff-dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: #2b2116; transition: all 0.3s;
-    }
+    .aff-dots { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+    .aff-dot { width: 10px; height: 10px; border-radius: 50%; background: #2b2116; transition: all 0.3s; }
     .aff-dot.done { background: var(--amber-dim); }
     .aff-dot.active { background: var(--amber); transform: scale(1.3); box-shadow: 0 0 12px rgba(230,169,92,0.7); }
 
-    /* Sleep Dim Mode */
+    /* Sleep Dim Mode & 10-Minute Gentle Sleep Music */
     .sleep-screen {
       display: none; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; min-height: 72vh; opacity: 0.55;
+      text-align: center; min-height: 54vh; opacity: 0.85;
+      width: 100%;
     }
     .sleep-screen.active { display: flex; }
+    .sleep-music-card {
+      width: 100%; max-width: 440px;
+      background: linear-gradient(180deg, #14100b 0%, #0a0806 100%);
+      border: 1px solid rgba(230,169,92,0.3);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin: 16px auto 6px;
+    }
+    .sleep-music-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.84rem; color: var(--amber); font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .sleep-music-timer {
+      font-variant-numeric: tabular-nums;
+      color: var(--cream); font-size: 0.9rem; font-weight: 700;
+    }
+    .sleep-fade-track {
+      width: 100%; height: 5px; border-radius: 999px;
+      background: #1d1610; overflow: hidden; margin-bottom: 8px;
+    }
+    .sleep-fade-fill {
+      height: 100%; width: 100%;
+      background: linear-gradient(90deg, #8a6435, #e6a95c);
+      border-radius: 999px;
+      transition: width 0.8s linear;
+    }
+    .sleep-music-sub {
+      font-size: 0.76rem; color: var(--muted); margin: 0 0 12px;
+    }
 
     .controls-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
-    /* Modals & Parent Corner */
+    /* Modals & Accidental-Exit Guard */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 80;
       background: rgba(0,0,0,0.88);
@@ -415,6 +651,7 @@
       padding: 16px; overflow-y: auto;
     }
     .modal-backdrop.open { display: flex; }
+    .modal-backdrop.top-guard { z-index: 95; }
     .modal-panel {
       width: 100%; max-width: 560px;
       max-height: 90vh; overflow-y: auto;
@@ -424,6 +661,7 @@
       padding: 22px;
       box-shadow: 0 20px 60px rgba(0,0,0,0.9);
     }
+    .modal-panel.compact { max-width: 390px; text-align: center; }
     .modal-head {
       display: flex; align-items: center; justify-content: space-between;
       margin-bottom: 14px;
@@ -439,27 +677,21 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
+      min-height: 46px;
       color: var(--cream); font-size: 1rem;
       outline: none;
     }
     .text-input:focus { border-color: var(--amber); }
 
-    .gender-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 14px;
-    }
+    .gender-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 14px; }
     .gender-btn {
       background: #0a0806; border: 1.5px solid var(--border);
-      color: var(--cream); border-radius: 14px; padding: 12px;
+      color: var(--cream); border-radius: 14px; padding: 12px; min-height: 48px;
       font-size: 0.95rem; font-weight: 700; cursor: pointer;
     }
-    .gender-btn.active {
-      border-color: var(--amber); background: rgba(230,169,92,0.14); color: var(--amber);
-    }
+    .gender-btn.active { border-color: var(--amber); background: rgba(230,169,92,0.14); color: var(--amber); }
 
-    .stat-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      margin: 12px 0 14px;
-    }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 14px; }
     .stat-box {
       background: #090705; border: 1px solid var(--border);
       border-radius: 14px; padding: 12px 8px; text-align: center;
@@ -472,21 +704,29 @@
       border-radius: 16px; padding: 14px; margin-bottom: 12px;
     }
     .sub-card h4 { margin: 0 0 8px; font-size: 0.92rem; color: var(--cream); }
-    .sub-card p { margin: 0 0 10px; font-size: 0.8rem; color: var(--muted); }
+    .sub-card p { margin: 0 0 10px; font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
+
+    .download-bar-wrap {
+      width: 100%; height: 7px; border-radius: 999px;
+      background: #1d1610; overflow: hidden; margin: 8px 0 10px;
+    }
+    .download-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #b8782d, #7fb069);
+      transition: width 0.2s ease;
+    }
 
     .toggle-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 8px 0; border-bottom: 1px solid #1d1610;
+      padding: 10px 0; border-bottom: 1px solid #1d1610;
     }
     .toggle-row:last-child { border-bottom: none; }
-    .toggle-row input[type="checkbox"] {
-      width: 20px; height: 20px; accent-color: var(--amber); cursor: pointer;
-    }
+    .toggle-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--amber); cursor: pointer; }
 
     .profile-chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .profile-chip {
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 12px; font-size: 0.84rem;
+      border-radius: 12px; padding: 10px 13px; min-height: 44px; font-size: 0.84rem;
       color: var(--cream); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
     }
     .profile-chip.active { border-color: var(--amber); color: var(--amber); }
@@ -496,14 +736,25 @@
       padding-left: 18px; margin: 8px 0 0; line-height: 1.65;
     }
 
+    .diag-list {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
+      font-size: 0.78rem;
+    }
+    .diag-item {
+      background: #120e0a; border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .diag-item span { display: block; color: var(--muted); font-size: 0.7rem; }
+    .diag-item strong { color: var(--cream); }
+
     /* Toast sits ABOVE all overlays */
     .toast {
       position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px);
       z-index: 120;
       background: #23190f; color: var(--cream);
       border: 1px solid var(--amber-soft);
-      padding: 10px 16px; border-radius: 999px;
-      font-size: 0.84rem; font-weight: 600;
+      padding: 11px 18px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 600;
       opacity: 0; pointer-events: none;
       transition: opacity 0.25s, transform 0.25s;
       max-width: 90vw; text-align: center;
@@ -517,7 +768,25 @@
 <body>
   <div class="stars" aria-hidden="true"></div>
 
+  <!-- Calm Night-Sky Loading Splash -->
+  <div id="bootSplash" class="boot-splash" aria-label="Opening Moonbeam Tales">
+    <div class="splash-moon-wrap">
+      <div class="splash-halo"></div>
+      <div class="splash-moon">🌙</div>
+    </div>
+    <div class="splash-title">Moonbeam Tales</div>
+    <div class="splash-sub">
+      <span>Opening tonight's storybook</span>
+      <span class="twinkle-dots"><span></span><span></span><span></span></span>
+    </div>
+  </div>
+
   <div class="app">
+    <div id="offlineBanner" class="status-banner" role="status">
+      <span id="offlineBannerText">🌙 Quiet Offline Mode — cached stories and Read-Along are ready.</span>
+      <button id="bannerRetryBtn" class="btn btn-secondary btn-sm" type="button">Check Again</button>
+    </div>
+
     <header class="topbar">
       <div class="brand">
         <div class="brand-moon">🌙</div>
@@ -527,27 +796,27 @@
         </div>
       </div>
       <div class="top-actions">
-        <button id="childPillBtn" class="pill-btn amber" title="Switch or edit child profile">
-          <span id="childPillText">Child</span> ▾
+        <button id="childPillBtn" class="pill-btn amber" aria-label="Switch or edit child profile">
+          <span id="childPillText">Welcome</span> ▾
         </button>
-        <button id="parentsBtn" class="pill-btn" title="Hold 1.5 seconds to open Parent Corner">
+        <button id="parentsBtn" class="pill-btn" aria-label="Hold to open Parent Corner">
           Parents
         </button>
       </div>
     </header>
 
     <!-- Tonight's Featured Story Card -->
-    <section class="card">
+    <section class="card" aria-label="Tonight's Featured Story">
       <div class="eyebrow">
         <span id="tonightEyebrow">TONIGHT'S STORY</span>
-        <span id="studioStatusBadge" class="badge">Checking studio audio…</span>
+        <span id="studioStatusBadge" class="badge soft">✨ Preparing cozy audio…</span>
       </div>
-      <h1 id="tonightTitle" class="story-title">Loading…</h1>
+      <h1 id="tonightTitle" class="story-title">Tonight's Bedtime Story</h1>
       <div id="tonightMeta" class="story-meta"></div>
 
-      <div class="mode-switch" role="tablist">
-        <button id="modeFullBtn" class="mode-opt active" type="button">Full Ritual (~7 min)</button>
-        <button id="modeStoryBtn" class="mode-opt" type="button">Story Only (5–6 min)</button>
+      <div class="mode-switch" role="tablist" aria-label="Bedtime mode">
+        <button id="modeFullBtn" class="mode-opt active" type="button" role="tab">Full Ritual (~7 min)</button>
+        <button id="modeStoryBtn" class="mode-opt" type="button" role="tab">Story Only (5–6 min)</button>
       </div>
 
       <button id="startTonightBtn" class="btn btn-primary" type="button">
@@ -555,46 +824,75 @@
       </button>
 
       <div class="ritual-steps">
-        <div class="r-step"><strong>45 sec</strong>Breathe Deeply</div>
-        <div class="r-step"><strong>5–6 min</strong>Studio Story</div>
+        <div class="r-step"><strong>45 sec</strong>Breathe</div>
+        <div class="r-step"><strong>5–6 min</strong>Story</div>
         <div class="r-step"><strong>5 of 20</strong>Affirmations</div>
         <div class="r-step"><strong>Studio</strong>Goodnight</div>
+        <div id="homeMusicStep" class="r-step"><strong>10 min</strong>Sleep Music</div>
       </div>
     </section>
 
-    <!-- Story Library (up to 25 stories across 5 Constellations) -->
+    <!-- Story Library (Loads independently of audio availability) -->
     <div class="section-head">
-      <h2>Story Library (<span id="libraryCountLabel">0</span>)</h2>
+      <h2>Story Library (<span id="libraryCountLabel">25</span>)</h2>
       <span id="starsProgressLabel" class="badge">⭐ 0 lit</span>
     </div>
 
-    <div id="constellationTabs" class="constellation-tabs"></div>
+    <div id="constellationTabs" class="constellation-tabs" role="tablist" aria-label="Story categories"></div>
     <div id="storyList" class="story-list"></div>
   </div>
 
   <!-- Fullscreen Bedtime Player Overlay -->
-  <div id="playerOverlay" class="overlay" aria-modal="true" role="dialog">
-    <div class="player-top">
-      <div class="phase-pills">
-        <span id="pillBreathe" class="p-pill">1. Breathe (45s)</span>
-        <span id="pillStory" class="p-pill">2. Story</span>
-        <span id="pillAffirm" class="p-pill">3. 5 Affirmations</span>
-        <span id="pillNight" class="p-pill">4. Goodnight</span>
+  <div id="playerOverlay" class="overlay" aria-modal="true" role="dialog" aria-label="Bedtime Player">
+    <div class="player-header">
+      <div class="player-top">
+        <div class="phase-pills">
+          <span id="pillBreathe" class="p-pill">1. Breathe (45s)</span>
+          <span id="pillStory" class="p-pill">2. Story</span>
+          <span id="pillAffirm" class="p-pill">3. 5 Affirmations</span>
+          <span id="pillNight" class="p-pill">4. Goodnight</span>
+          <span id="pillMusic" class="p-pill">5. Sleep Music (10m)</span>
+        </div>
+        <button id="closePlayerBtn" class="pill-btn" type="button" aria-label="Close bedtime player">✕ Close</button>
       </div>
-      <button id="closePlayerBtn" class="pill-btn" type="button">✕ Close</button>
+      <!-- Phase 2: Visual Bedtime Progress Indicator -->
+      <div class="journey-wrap" aria-label="Overall bedtime progress">
+        <div class="journey-meta">
+          <span id="journeyLabel">Bedtime Journey</span>
+          <span id="sleepCountdownPill" class="hidden" style="color:var(--amber);">🌙 Sleep in 0:00</span>
+          <span id="journeyPct">0%</span>
+        </div>
+        <div class="journey-track">
+          <div id="journeyFill" class="journey-fill"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="player-stage">
-      <!-- Phase 1: 45-Second Breathing -->
+    <div id="playerStage" class="player-stage">
+      <!-- Phase 1: 45-Second Animated Crescent Moon Breathing Guide -->
       <div id="stageBreathe" class="hidden" style="width:100%;">
         <div class="eyebrow" style="justify-content:center;">BREATHE DEEPLY • 45 SECONDS</div>
-        <div class="breath-wrap">
-          <div class="breath-ring"></div>
-          <div id="breathOrb" class="breath-orb"></div>
+        <div id="breathMoonStage" class="breath-moon-stage exhale" aria-hidden="true">
+          <div class="breath-outer-ring"></div>
+          <div class="breath-glow-halo"></div>
+          <svg class="breath-moon-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="moonGrad" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#fae0a8"/>
+                <stop offset="55%" stop-color="#e6a95c"/>
+                <stop offset="100%" stop-color="#b5742c"/>
+              </radialGradient>
+            </defs>
+            <path d="M74 18C52 21 35 40 35 63C35 88 55 108 80 108C87 108 94 106 100 103C91 112 78 117 64 117C35 117 12 94 12 65C12 36 35 13 64 13C67.5 13 70.8 13.4 74 14.1Z" fill="url(#moonGrad)"/>
+            <circle cx="88" cy="34" r="2.6" fill="#f4e6cf" opacity="0.85"/>
+            <circle cx="99" cy="52" r="1.8" fill="#e6a95c" opacity="0.7"/>
+            <circle cx="78" cy="56" r="1.6" fill="#f4e6cf" opacity="0.55"/>
+          </svg>
         </div>
-        <div id="breathCue" class="breath-cue">Settle into your pillow…</div>
+        <div id="breathCue" class="breath-cue">Breathe in softly…</div>
+        <div id="breathSubCue" class="breath-subcue">Follow the glowing moon</div>
         <div id="breathTimer" class="breath-timer">0:45</div>
-        <div id="breathVoiceBadge" class="badge" style="margin-top:12px;">Studio Voice</div>
+        <div id="breathVoiceBadge" class="badge" style="margin-top:10px;">Studio Voice</div>
         <div class="controls-bar">
           <button id="pauseBreatheBtn" class="btn btn-secondary btn-sm" type="button">⏸ Pause</button>
           <button id="skipBreatheBtn" class="btn btn-secondary btn-sm" type="button">Skip to Story →</button>
@@ -607,8 +905,20 @@
         <div id="stageStoryTitle" class="story-stage-title"></div>
         <div id="stageStoryVoiceBadge" class="badge ok">Studio Narration</div>
 
-        <div class="progress-wrap">
-          <div id="storyProgressBar" class="progress-bar">
+        <!-- Friendly Audio Notice + Retry / Read-Along Fallback -->
+        <div id="storyAudioFallbackCard" class="friendly-alert hidden" role="alert">
+          <div id="storyFallbackTitle" class="friendly-alert-title">Narration couldn't start right now</div>
+          <p id="storyFallbackMsg" class="friendly-alert-msg">
+            You can retry the studio narration or read tonight's story calmly together in Quiet Read-Along Mode.
+          </p>
+          <div class="btn-row">
+            <button id="retryStoryAudioBtn" class="btn btn-secondary btn-sm" type="button">🔄 Try Audio Again</button>
+            <button id="useReadAlongFallbackBtn" class="btn btn-secondary btn-sm" type="button">📖 Read Together</button>
+          </div>
+        </div>
+
+        <div id="storyProgressWrap" class="progress-wrap">
+          <div id="storyProgressBar" class="progress-bar" role="slider" aria-label="Story progress">
             <div id="storyProgressFill" class="progress-fill"></div>
           </div>
           <div class="time-row">
@@ -617,16 +927,19 @@
           </div>
         </div>
 
-        <div id="readAlongBox" class="read-along-box hidden"></div>
+        <!-- Paragraph-Highlighted Read-Along -->
+        <div id="readAlongBox" class="read-along-box hidden" aria-label="Story Read-Along"></div>
 
-        <div class="controls-bar">
-          <button id="rewindStoryBtn" class="btn btn-secondary btn-sm" type="button">↺ 15s</button>
-          <button id="playPauseStoryBtn" class="btn btn-primary btn-sm" style="width:auto; min-width:128px;" type="button">⏸ Pause</button>
-          <button id="forwardStoryBtn" class="btn btn-secondary btn-sm" type="button">15s ↻</button>
+        <div id="storyAudioControls" class="controls-bar">
+          <button id="rewindStoryBtn" class="btn btn-secondary btn-sm" type="button" aria-label="Rewind 15 seconds">↺ 15s</button>
+          <button id="playPauseStoryBtn" class="btn btn-primary btn-sm" style="width:auto; min-width:132px;" type="button">⏸ Pause</button>
+          <button id="forwardStoryBtn" class="btn btn-secondary btn-sm" type="button" aria-label="Forward 15 seconds">15s ↻</button>
         </div>
         <div class="controls-bar">
+          <button id="replayStoryBtn" class="btn btn-secondary btn-sm" type="button" aria-label="Replay story from beginning">🔁 Replay</button>
           <button id="toggleReadAlongBtn" class="btn btn-secondary btn-sm" type="button">📖 Read-Along</button>
           <button id="skipToAffirmBtn" class="btn btn-secondary btn-sm" type="button">Next: Affirmations →</button>
+          <button id="finishReadAlongBtn" class="btn btn-primary btn-sm hidden" style="width:auto;" type="button">✨ Finish Story</button>
         </div>
       </div>
 
@@ -659,24 +972,82 @@
           <div id="goodnightVoiceBadge" class="badge ok">Studio Goodnight</div>
         </div>
         <div id="sleepQuietView" class="sleep-screen">
-          <div style="font-size:2rem; margin-bottom:10px;">✨</div>
-          <div id="sleepNameText" style="font-family:var(--font-serif); font-size:1.3rem; color:var(--amber-dim);">Goodnight</div>
-          <p style="font-size:0.82rem; color:#6b5842; margin-top:6px;">Pure silence • Sweet dreams</p>
-          <button id="wakeFromSleepBtn" class="pill-btn" style="margin-top:26px; opacity:0.65;" type="button">Return Home</button>
+          <div id="sleepRestIcon" style="font-size:2.1rem; margin-bottom:8px;">✨</div>
+          <div id="sleepNameText" style="font-family:var(--font-serif); font-size:1.35rem; color:var(--amber);">Goodnight</div>
+          <p id="sleepQuietNote" style="font-size:0.84rem; color:var(--muted); margin:6px 0 4px;">Pure silence • Sweet dreams</p>
+
+          <!-- 10-Minute Gradually Fading Gentle Sleep Music Panel -->
+          <div id="sleepMusicCard" class="sleep-music-card">
+            <div class="sleep-music-head">
+              <span id="sleepMusicTitle">🎵 Gentle Sleep Lullaby</span>
+              <span id="sleepMusicTimer" class="sleep-music-timer">10:00</span>
+            </div>
+            <div class="sleep-fade-track">
+              <div id="sleepFadeBarFill" class="sleep-fade-fill"></div>
+            </div>
+            <p id="sleepMusicSub" class="sleep-music-sub">Fades gently into pure silence to help drift off peacefully.</p>
+            <div class="controls-bar" style="margin-top:4px;">
+              <button id="toggleSleepMusicBtn" class="btn btn-secondary btn-sm" type="button">⏸ Pause Music</button>
+              <button id="stopSleepMusicBtn" class="btn btn-secondary btn-sm" type="button">⏹ Stop Music</button>
+            </div>
+          </div>
+
+          <div class="controls-bar" style="margin-top:18px;">
+            <button id="replayFromSleepBtn" class="pill-btn" type="button">🔁 Replay Story</button>
+            <button id="wakeFromSleepBtn" class="pill-btn amber" type="button">Return Home</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase 2: Volume, Mute & Sleep Timer Dock -->
+    <div id="playerUtilityDock" class="player-utility-dock" aria-label="Audio volume and sleep timer">
+      <div class="utility-row">
+        <div class="vol-control">
+          <button id="muteBtn" class="mute-btn" type="button" aria-label="Mute or unmute audio">🔊</button>
+          <input id="volumeSlider" class="vol-slider" type="range" min="0" max="100" value="95" aria-label="Narration volume" />
+          <span id="volumePct" class="vol-pct">95%</span>
+        </div>
+      </div>
+      <div class="utility-row">
+        <div class="sleep-timer-group" role="group" aria-label="Sleep timer">
+          <span class="sleep-lbl">⏱ Sleep Timer:</span>
+          <button class="st-pill active" data-st="0" type="button">Off</button>
+          <button class="st-pill" data-st="5" type="button">5m</button>
+          <button class="st-pill" data-st="10" type="button">10m</button>
+          <button class="st-pill" data-st="15" type="button">15m</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Gradual Bedtime Screen Dimming Layer -->
+  <div id="bedtimeDimLayer" class="dim-curtain" aria-hidden="true"></div>
+
+  <!-- Phase 2: Accidental-Exit Confirmation Modal -->
+  <div id="exitGuardModal" class="modal-backdrop top-guard" role="dialog" aria-modal="true" aria-label="Confirm exit bedtime">
+    <div class="modal-panel compact">
+      <div style="font-size:2rem; margin-bottom:8px;">🌙</div>
+      <h3 style="margin:0 0 8px; font-family:var(--font-serif); color:var(--amber);">Leave bedtime early?</h3>
+      <p style="margin:0 0 18px; font-size:0.86rem; color:var(--muted);">
+        Your story is still playing calmly. Would you like to keep listening or return to the library?
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button id="keepListeningBtn" class="btn btn-primary" type="button">Keep Listening</button>
+        <button id="confirmExitBtn" class="btn btn-secondary" type="button">Exit Bedtime</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Child Onboarding & Switcher Modal -->
-  <div id="childModal" class="modal-backdrop">
+  <div id="childModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Child Profile Setup">
     <div class="modal-panel">
       <div class="modal-head">
         <h3>Who is listening tonight?</h3>
         <button id="closeChildModalBtn" class="pill-btn" type="button">Close</button>
       </div>
       <p style="color:var(--muted); font-size:0.86rem; margin-top:0;">
-        Enter the child's name and gender so tonight's breathing, 5 daily affirmations, and goodnight message are personalized from start to end.
+        Enter the child's name and gender so tonight's breathing, 5 daily affirmations, and goodnight message are personalised from start to end. Each child keeps their own separate stars and preferences.
       </p>
 
       <div id="savedProfilesWrap" class="hidden">
@@ -700,7 +1071,7 @@
   </div>
 
   <!-- Parent Corner Modal -->
-  <div id="parentModal" class="modal-backdrop">
+  <div id="parentModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Parent Corner">
     <div class="modal-panel">
       <div class="modal-head">
         <h3>Parent Corner</h3>
@@ -708,34 +1079,46 @@
       </div>
 
       <div class="sub-card">
-        <h4>Studio Audio Readiness (100% Zero Mechanical TTS)</h4>
+        <h4>Audio &amp; Offline Reliability</h4>
         <div class="stat-grid">
           <div class="stat-box">
-            <div id="statStories" class="stat-val">0 / 0</div>
+            <div id="statStories" class="stat-val">0 / 25</div>
             <div class="stat-lbl">Studio Stories</div>
           </div>
           <div class="stat-box">
-            <div id="statProfiles" class="stat-val">0</div>
-            <div class="stat-lbl">Named Packs</div>
+            <div id="statCached" class="stat-val">0</div>
+            <div class="stat-lbl">Offline Cached</div>
           </div>
           <div class="stat-box">
             <div id="statStars" class="stat-val">0</div>
             <div class="stat-lbl">Stars Lit</div>
           </div>
         </div>
-        <p id="parentAudioDetails">Checking ./audio/ folder…</p>
+        <p id="parentAudioDetails">Ready to check hosted &amp; offline studio tracks.</p>
+        <div id="downloadProgressWrap" class="hidden">
+          <div class="download-bar-wrap"><div id="downloadBarFill" class="download-bar-fill"></div></div>
+          <p id="downloadProgressText" style="margin-bottom:8px; color:var(--amber);"></p>
+        </div>
         <div class="btn-row">
-          <button id="rescanAudioBtn" class="btn btn-secondary btn-sm" type="button">🔄 Rescan ./audio/</button>
-          <button id="cacheOfflineBtn" class="btn btn-secondary btn-sm" type="button">📥 Cache Offline</button>
+          <button id="rescanAudioBtn" class="btn btn-secondary btn-sm" type="button">🔄 Rescan Audio</button>
+          <button id="cacheOfflineBtn" class="btn btn-secondary btn-sm" type="button">📥 Download Offline Pack</button>
+          <button id="retryFailedDownloadsBtn" class="btn btn-secondary btn-sm hidden" type="button">🔁 Retry Failed</button>
+          <button id="clearAudioCacheBtn" class="btn btn-secondary btn-sm" type="button">🗑 Clear Audio Cache</button>
+        </div>
+        <div class="diag-list">
+          <div class="diag-item"><span>Connection</span><strong id="diagOnline">Online</strong></div>
+          <div class="diag-item"><span>Offline App Engine</span><strong id="diagSW">Checking…</strong></div>
+          <div class="diag-item"><span>Named Voice Packs</span><strong id="diagProfiles">None yet</strong></div>
+          <div class="diag-item"><span>Storage Backup</span><strong id="diagStorage">Local + IDB</strong></div>
         </div>
       </div>
 
       <div class="sub-card">
         <h4>Guest Child Live Studio Voice (Optional)</h4>
         <p>
-          Pre-built children (e.g., Tanish) play 100% offline from your Python studio MP3s. If a visiting child enters a brand-new name, add an optional Gemini API key to speak their exact name in studio neural voice (cached on-device). Without a key, guest children automatically use your pre-built Python Boy/Girl studio pack.
+          Pre-built children (e.g., Tanish) play 100% offline from your Python studio MP3s. For a visiting child with a new name, an optional personal Gemini key (stored only on this device—never in shared code) can speak their exact name. Without a key, guest children automatically use your pre-built Python Boy/Girl studio pack.
         </p>
-        <input id="geminiKeyInput" class="text-input" type="password" placeholder="Optional Gemini API key (AIza...)" />
+        <input id="geminiKeyInput" class="text-input" type="password" placeholder="Optional personal Gemini API key (AIza...)" />
         <div class="btn-row" style="margin-top:10px;">
           <button id="saveGeminiKeyBtn" class="btn btn-secondary btn-sm" type="button">Save Key</button>
           <button id="clearGeminiCacheBtn" class="btn btn-secondary btn-sm" type="button">Clear Guest Voice Cache</button>
@@ -744,7 +1127,7 @@
 
       <div class="sub-card">
         <h4>Tonight's 20 Affirmations Preview (<span id="affPreviewChild">Child</span>)</h4>
-        <p>Every night, 5 distinct affirmations are picked randomly without repeats.</p>
+        <p>Every night, 5 distinct affirmations are picked randomly without repeating the previous night.</p>
         <ol id="affPreviewList" class="aff-preview-list"></ol>
       </div>
 
@@ -753,18 +1136,26 @@
         <div class="toggle-row">
           <div>
             <strong style="font-size:0.86rem;">Show Gentle Read-Along Text</strong>
-            <div style="font-size:0.75rem; color:var(--muted);">Dim amber text during story narration</div>
+            <div style="font-size:0.75rem; color:var(--muted);">Saved separately for the active child</div>
           </div>
           <input id="optReadAlong" type="checkbox" />
         </div>
         <div class="toggle-row">
           <div>
-            <strong style="font-size:0.86rem;">Auto-Dim After Goodnight</strong>
-            <div style="font-size:0.75rem; color:var(--muted);">Fades screen to quiet rest in pure silence</div>
+            <strong style="font-size:0.86rem;">Gradual Screen Dimming</strong>
+            <div style="font-size:0.75rem; color:var(--muted);">Softly dims screen towards affirmations &amp; goodnight</div>
           </div>
           <input id="optAutoDim" type="checkbox" checked />
         </div>
+        <div class="toggle-row">
+          <div>
+            <strong style="font-size:0.86rem;">10-Minute Gentle Sleep Music</strong>
+            <div style="font-size:0.75rem; color:var(--muted);">Starts after Goodnight and fades slowly to pure silence</div>
+          </div>
+          <input id="optSleepMusic" type="checkbox" checked />
+        </div>
         <div class="btn-row" style="margin-top:12px;">
+          <button id="previewSleepMusicBtn" class="btn btn-secondary btn-sm" type="button">🎵 Preview Lullaby (15s)</button>
           <button id="exportManifestBtn" class="btn btn-secondary btn-sm" type="button">⬇ manifest.json</button>
           <button id="exportSwBtn" class="btn btn-secondary btn-sm" type="button">⬇ sw.js</button>
           <button id="resetProgressBtn" class="btn btn-secondary btn-sm" type="button">Reset Child Stars</button>
@@ -783,28 +1174,39 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
   (() => {
     "use strict";
 
-    const STORAGE_KEY = "moonbeam_v2_state_v1";
-    const CACHE_NAME = "moonbeam-v2-audio-cache";
+    // =========================================================================
+    // 1. CONSTANTS & SHARED APP STATE
+    // =========================================================================
+    const SCHEMA_VERSION = 4;
+    const STORAGE_KEY = "moonbeam_v2_state_v1"; // Preserved for non-destructive migration
+    const SHELL_CACHE = "moonbeam-v2-shell-v4";
+    const AUDIO_CACHE = "moonbeam-v2-audio-cache";
     const IDB_NAME = "MoonbeamV2GuestAudioDB";
-    const IDB_STORE = "clips";
+    const IDB_CLIPS_STORE = "clips";
+    const IDB_STATE_STORE = "appState";
 
     const state = {
-      profiles: [], // { id, name, slug, gender, litStars: [], nextIndex: 0, lastAffirmIds: [] }
+      schemaVersion: SCHEMA_VERSION,
+      profiles: [],
       activeProfileId: null,
-      selectedStoryId: null,
-      selectedConstellation: "all",
-      mode: "full", // "full" | "story"
       settings: {
-        readAlong: false,
         autoDim: true,
-        geminiKey: ""
+        sleepMusic: true,
+        geminiKey: "",
+        volume: 0.95,
+        muted: false
       },
       hosted: {
         stories: new Set(),
-        profiles: {}, // slug -> { slug, name, gender }
+        cachedStories: new Set(),
+        cachedTotalFiles: 0,
+        profiles: {},
         hasGenericBoy: false,
         hasGenericGirl: false,
-        scanned: false
+        scanned: false,
+        online: navigator.onLine,
+        swStatus: "Not installed",
+        failedDownloads: []
       }
     };
 
@@ -818,30 +1220,1014 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
       breatheTotal: 45,
       breatheLeft: 45,
       breatheTimerId: null,
-      breathCycleId: null,
       pauseTimeoutId: null,
       cancelToken: 0,
       wakeLock: null,
       tonightAffirms: [],
-      currentAffIdx: 0
+      currentAffIdx: 0,
+      readOnlyMode: false,
+      // Phase 2 state
+      paraWindows: [],
+      activeParaIdx: -1,
+      userScrollUntil: 0,
+      sleepTimerMin: 0,
+      sleepTimerEndMs: 0,
+      sleepTimerId: null,
+      fadeIntervalId: null,
+      targetDim: 0,
+      wakeDimUntil: 0,
+      wakeDimTimerId: null,
+      historyPushed: false
     };
     player.audio.preload = "auto";
 
-    // ---------- Utilities ----------
     const $ = (id) => document.getElementById(id);
+
+    // =========================================================================
+    // 2. TOAST & GLOBAL ERROR SAFETY
+    // =========================================================================
     let toastTimer = null;
-    function showToast(msg) {
+    function showToast(msg, duration = 3400) {
       const el = $("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      toastTimer = setTimeout(() => el.classList.remove("show"), duration);
     }
 
-    function slugify(name) {
-      return String(name || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "child";
+    window.addEventListener("error", (e) => {
+      console.warn("Moonbeam recovered from runtime error:", e.message);
+      hideBootSplash();
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      console.warn("Moonbeam recovered from async error:", e.reason);
+      hideBootSplash();
+    });
+
+    function hideBootSplash() {
+      const splash = $("bootSplash");
+      if (splash && !splash.classList.contains("fade-out")) {
+        splash.classList.add("fade-out");
+      }
     }
 
+    // =========================================================================
+    // 3. STORAGE MANAGER (Versioned Schema + LocalStorage + IndexedDB Mirror)
+    // =========================================================================
+    const StorageManager = {
+      openDB() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) { reject(new Error("No IndexedDB")); return; }
+          const req = indexedDB.open(IDB_NAME, 2);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_CLIPS_STORE)) db.createObjectStore(IDB_CLIPS_STORE);
+            if (!db.objectStoreNames.contains(IDB_STATE_STORE)) db.createObjectStore(IDB_STATE_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+
+      async idbGet(storeName, key) {
+        try {
+          const db = await this.openDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, "readonly");
+            const req = tx.objectStore(storeName).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch { return null; }
+      },
+
+      async idbPut(storeName, key, val) {
+        try {
+          const db = await this.openDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, "readwrite");
+            tx.objectStore(storeName).put(val, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch { return false; }
+      },
+
+      async idbClear(storeName) {
+        try {
+          const db = await this.openDB();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(storeName, "readwrite");
+            tx.objectStore(storeName).clear();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch { return false; }
+      },
+
+      migrate(rawObj) {
+        if (!rawObj || typeof rawObj !== "object") return null;
+        const stories = StoryEngine.getAll();
+        const firstId = stories.length ? stories[0].id : "01";
+        const legacyMode = rawObj.mode === "story" ? "story" : "full";
+        const legacyReadAlong = !!(rawObj.settings && rawObj.settings.readAlong);
+
+        const migratedProfiles = Array.isArray(rawObj.profiles)
+          ? rawObj.profiles
+              .filter(p => p && typeof p.name === "string" && p.name.trim())
+              .map(p => {
+                const idx = typeof p.nextIndex === "number" && p.nextIndex >= 0
+                  ? Math.min(p.nextIndex, Math.max(0, stories.length - 1))
+                  : 0;
+                const defaultStoryId = stories[idx] ? stories[idx].id : firstId;
+                return {
+                  id: p.id || ("p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+                  name: p.name.trim(),
+                  slug: p.slug || ProfileManager.slugify(p.name),
+                  gender: p.gender === "girl" ? "girl" : "boy",
+                  litStars: Array.isArray(p.litStars) ? Array.from(new Set(p.litStars)) : [],
+                  nextIndex: idx,
+                  lastAffirmIds: Array.isArray(p.lastAffirmIds) ? p.lastAffirmIds.slice(0, 10) : [],
+                  mode: p.mode === "story" || p.mode === "full" ? p.mode : legacyMode,
+                  readAlong: typeof p.readAlong === "boolean" ? p.readAlong : legacyReadAlong,
+                  selectedConstellation: p.selectedConstellation || "all",
+                  selectedStoryId: p.selectedStoryId || defaultStoryId
+                };
+              })
+          : [];
+
+        const rawSet = rawObj.settings || {};
+        const vol = typeof rawSet.volume === "number" && rawSet.volume >= 0 && rawSet.volume <= 1 ? rawSet.volume : 0.95;
+
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          profiles: migratedProfiles,
+          activeProfileId: rawObj.activeProfileId || (migratedProfiles[0] ? migratedProfiles[0].id : null),
+          settings: {
+            autoDim: typeof rawSet.autoDim === "boolean" ? rawSet.autoDim : true,
+            sleepMusic: typeof rawSet.sleepMusic === "boolean" ? rawSet.sleepMusic : true,
+            geminiKey: typeof rawSet.geminiKey === "string" ? rawSet.geminiKey : "",
+            volume: vol,
+            muted: !!rawSet.muted
+          }
+        };
+      },
+
+      async load() {
+        let parsed = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) parsed = JSON.parse(raw);
+        } catch {}
+        if (!parsed) {
+          parsed = await this.idbGet(IDB_STATE_STORE, "snapshot");
+        }
+        const clean = this.migrate(parsed);
+        if (clean) {
+          state.schemaVersion = clean.schemaVersion;
+          state.profiles = clean.profiles;
+          state.activeProfileId = clean.activeProfileId;
+          state.settings = clean.settings;
+        }
+      },
+
+      save() {
+        const snapshot = {
+          schemaVersion: SCHEMA_VERSION,
+          profiles: state.profiles,
+          activeProfileId: state.activeProfileId,
+          settings: state.settings
+        };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch {}
+        this.idbPut(IDB_STATE_STORE, "snapshot", snapshot).catch(() => {});
+      }
+    };
+
+    // =========================================================================
+    // 4. STORY ENGINE (Independent of Audio Availability)
+    // =========================================================================
+    const StoryEngine = {
+      getAll() {
+        return Array.isArray(MOONBEAM_DATA.stories) ? MOONBEAM_DATA.stories : [];
+      },
+      getById(id) {
+        return this.getAll().find(s => s.id === id) || this.getAll()[0] || null;
+      },
+      getConstellations() {
+        return Array.isArray(MOONBEAM_DATA.constellations) ? MOONBEAM_DATA.constellations : [];
+      },
+      estimateMinutes(story) {
+        if (!story) return "5.5";
+        const words = (story.title + " " + story.paragraphs.join(" ") + " " + (story.moral || "")).split(/\s+/).length;
+        return (words / 128 + (story.paragraphs.length + 2) * (1.15 / 60)).toFixed(1);
+      },
+      buildParagraphWindows(story) {
+        // Compute normalized [startRatio, endRatio] windows matching spoken title + paragraphs + moral
+        const titleWeight = Math.max(45, (story.title || "").length + 32);
+        const paraWeights = (story.paragraphs || []).map(p => Math.max(40, p.length + 26));
+        const moralWeight = story.moral ? Math.max(45, story.moral.length + 36) : 0;
+        const total = titleWeight + paraWeights.reduce((a, b) => a + b, 0) + moralWeight;
+        const windows = [];
+        let cursor = titleWeight;
+        paraWeights.forEach((w, idx) => {
+          windows.push({ type: "para", index: idx, start: cursor / total, end: (cursor + w) / total });
+          cursor += w;
+        });
+        if (moralWeight > 0) {
+          windows.push({ type: "moral", index: paraWeights.length, start: cursor / total, end: 1.0 });
+        }
+        return windows;
+      }
+    };
+
+    // =========================================================================
+    // 5. PROFILE MANAGER (Strict Multi-Child Isolation)
+    // =========================================================================
+    const ProfileManager = {
+      slugify(name) {
+        return String(name || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "child";
+      },
+      getActive() {
+        return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0] || null;
+      },
+      pronounsFor(name, gender) {
+        const g = gender === "girl" ? "girl" : "boy";
+        const n = (name || "").trim();
+        const ns = n ? (n.toLowerCase().endsWith("s") ? `${n}'` : `${n}'s`) : "";
+        return g === "girl"
+          ? { N: n, Ns: ns, child: "girl", he: "she", his: "her", him: "her", himself: "herself" }
+          : { N: n, Ns: ns, child: "boy", he: "he", his: "his", him: "him", himself: "himself" };
+      },
+      formatTemplate(tpl, p) {
+        return tpl.replace(/\{(N|Ns|child|he|his|him|himself)\}/g, (_, k) => p[k] || "");
+      },
+      getRitualTexts(profile) {
+        const p = this.pronounsFor(profile.name, profile.gender);
+        return {
+          breathe: `Good evening, ${p.N}. Settle softly into your pillow, close your eyes gently, and let your shoulders relax. Take a slow, deep breath in through your nose, and breathe out gently like a quiet evening breeze. Once more, breathe in calm and peace, and breathe out the whole busy day. One last soft breath in, and let your whole body grow warm, cozy, and still. Tonight's story is ready for you, ${p.N}.`,
+          affIntro: `Now rest your head softly, ${p.N}, and listen to five gentle thoughts for your heart tonight.`,
+          goodnight: `You did so well today, ${p.N}. Tomorrow will bring bright new moments, and right now there is nothing left to do except rest. Goodnight, sweet ${p.N}. Sleep peacefully, and have the gentlest dreams.`,
+          affirmations: (MOONBEAM_DATA.affirmations || []).map(a => ({
+            id: a.id,
+            text: this.formatTemplate(a.named, p)
+          }))
+        };
+      },
+      upsert(name, gender) {
+        const cleanName = name.trim();
+        const slug = this.slugify(cleanName);
+        const stories = StoryEngine.getAll();
+        const firstId = stories.length ? stories[0].id : "01";
+        const existing = state.profiles.find(p => p.slug === slug);
+        if (existing) {
+          existing.name = cleanName;
+          existing.gender = gender === "girl" ? "girl" : "boy";
+          state.activeProfileId = existing.id;
+        } else {
+          const prof = {
+            id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            name: cleanName,
+            slug,
+            gender: gender === "girl" ? "girl" : "boy",
+            litStars: [],
+            nextIndex: 0,
+            lastAffirmIds: [],
+            mode: "full",
+            readAlong: false,
+            selectedConstellation: "all",
+            selectedStoryId: firstId
+          };
+          state.profiles.push(prof);
+          state.activeProfileId = prof.id;
+        }
+        StorageManager.save();
+        return this.getActive();
+      },
+      switchTo(profileId) {
+        const target = state.profiles.find(p => p.id === profileId);
+        if (!target) return null;
+        state.activeProfileId = target.id;
+        StorageManager.save();
+        return target;
+      },
+      pickFiveAffirmations(profile) {
+        const all = (MOONBEAM_DATA.affirmations || []).slice();
+        const lastSet = new Set(profile.lastAffirmIds || []);
+        const fresh = all.filter(a => !lastSet.has(a.id));
+        const pool = fresh.length >= 5 ? fresh : all;
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        const picked = pool.slice(0, 5);
+        profile.lastAffirmIds = picked.map(a => a.id);
+        StorageManager.save();
+        const p = this.pronounsFor(profile.name, profile.gender);
+        return picked.map(a => ({ id: a.id, text: this.formatTemplate(a.named, p) }));
+      },
+      markStoryComplete(storyId) {
+        const profile = this.getActive();
+        if (!profile) return;
+        if (!profile.litStars.includes(storyId)) {
+          profile.litStars.push(storyId);
+        }
+        const stories = StoryEngine.getAll();
+        const curIdx = stories.findIndex(s => s.id === storyId);
+        if (curIdx >= 0 && stories.length) {
+          profile.nextIndex = (curIdx + 1) % stories.length;
+          profile.selectedStoryId = stories[profile.nextIndex].id;
+        }
+        StorageManager.save();
+        renderAll();
+      }
+    };
+
+    // =========================================================================
+    // 6. AUDIO ENGINE (Pre-Playback Validation, Offline Cache Awareness, Retry)
+    // =========================================================================
+    const AudioEngine = {
+      async fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: ctrl.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      },
+
+      async isCached(url) {
+        if (!("caches" in window)) return false;
+        try {
+          const cache = await caches.open(AUDIO_CACHE);
+          const match = await cache.match(url, { ignoreSearch: true });
+          return !!match;
+        } catch { return false; }
+      },
+
+      async validateUrl(url) {
+        if (await this.isCached(url)) return { ok: true, source: "offline" };
+        if (!navigator.onLine || location.protocol === "file:") return { ok: false, source: "offline" };
+        try {
+          const res = await this.fetchWithTimeout(url, { method: "HEAD", cache: "no-store" }, 5500);
+          return { ok: res.ok, source: "network" };
+        } catch {
+          return { ok: false, source: "network" };
+        }
+      },
+
+      async inspectOfflineCache() {
+        state.hosted.cachedStories.clear();
+        state.hosted.cachedTotalFiles = 0;
+        if (!("caches" in window)) return;
+        try {
+          const cache = await caches.open(AUDIO_CACHE);
+          const keys = await cache.keys();
+          state.hosted.cachedTotalFiles = keys.length;
+          for (const req of keys) {
+            const p = new URL(req.url).pathname;
+            const storyMatch = p.match(/\/audio\/(\d{2})\.mp3$/);
+            if (storyMatch) {
+              state.hosted.cachedStories.add(storyMatch[1]);
+              state.hosted.stories.add(storyMatch[1]);
+            }
+            const profMatch = p.match(/\/audio\/profiles\/([^/]+)\/breathe_intro\.mp3$/);
+            if (profMatch) {
+              const slug = profMatch[1];
+              if (!state.hosted.profiles[slug]) {
+                state.hosted.profiles[slug] = { slug, name: slug.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()), gender: "boy" };
+              }
+            }
+            if (p.endsWith("/audio/generic_boy/breathe_intro.mp3")) state.hosted.hasGenericBoy = true;
+            if (p.endsWith("/audio/generic_girl/breathe_intro.mp3")) state.hosted.hasGenericGirl = true;
+          }
+        } catch {}
+      },
+
+      async scan(silent = true) {
+        state.hosted.online = navigator.onLine;
+        state.hosted.stories.clear();
+        state.hosted.profiles = {};
+        state.hosted.hasGenericBoy = false;
+        state.hosted.hasGenericGirl = false;
+
+        await this.inspectOfflineCache();
+
+        if (location.protocol === "file:") {
+          state.hosted.scanned = true;
+          renderAll();
+          if (!silent) showToast("Open over HTTPS to stream or cache hosted studio tracks.");
+          return;
+        }
+
+        let indexed = false;
+        try {
+          const res = await this.fetchWithTimeout("./audio/audio-index.json", { cache: "no-store" }, 5000);
+          if (res && res.ok) {
+            const idx = await res.json();
+            (idx.stories || []).forEach(id => state.hosted.stories.add(String(id).padStart(2, "0")));
+            state.hosted.profiles = { ...state.hosted.profiles, ...(idx.profiles || {}) };
+            if (idx.hasGenericBoy) state.hosted.hasGenericBoy = true;
+            if (idx.hasGenericGirl) state.hosted.hasGenericGirl = true;
+            indexed = true;
+          }
+        } catch {}
+
+        if (!indexed && navigator.onLine) {
+          const stories = StoryEngine.getAll();
+          await Promise.all([
+            ...stories.map(async s => {
+              const v = await this.validateUrl(`./audio/${s.id}.mp3`);
+              if (v.ok) state.hosted.stories.add(s.id);
+            }),
+            (async () => { if ((await this.validateUrl("./audio/generic_boy/breathe_intro.mp3")).ok) state.hosted.hasGenericBoy = true; })(),
+            (async () => { if ((await this.validateUrl("./audio/generic_girl/breathe_intro.mp3")).ok) state.hosted.hasGenericGirl = true; })()
+          ]);
+        }
+
+        const prof = ProfileManager.getActive();
+        if (prof && !state.hosted.profiles[prof.slug]) {
+          const v = await this.validateUrl(`./audio/profiles/${prof.slug}/breathe_intro.mp3`);
+          if (v.ok) {
+            state.hosted.profiles[prof.slug] = { slug: prof.slug, name: prof.name, gender: prof.gender };
+          }
+        }
+
+        state.hosted.scanned = true;
+        renderAll();
+        if (!silent) {
+          showToast(`Audio checked: ${state.hosted.stories.size} studio stories ready (${state.hosted.cachedStories.size} cached offline).`);
+        }
+      },
+
+      getRitualTierForProfile(profile) {
+        if (!profile) return { mode: "none", label: "Choose Child", ok: false };
+        if (state.hosted.profiles[profile.slug]) {
+          return { mode: "named_pack", base: `./audio/profiles/${profile.slug}`, label: `Studio Voice • ${profile.name}`, ok: true };
+        }
+        if ((state.settings.geminiKey || "").trim() && navigator.onLine) {
+          return { mode: "gemini_live", base: null, label: `Live Studio • ${profile.name}`, ok: true };
+        }
+        if (profile.gender === "girl" && state.hosted.hasGenericGirl) {
+          return { mode: "generic_pack", base: "./audio/generic_girl", label: "Studio Voice • Girl", ok: true };
+        }
+        if (profile.gender === "boy" && state.hosted.hasGenericBoy) {
+          return { mode: "generic_pack", base: "./audio/generic_boy", label: "Studio Voice • Boy", ok: true };
+        }
+        return { mode: "read_along", base: null, label: "Read-Along Mode", ok: false };
+      },
+
+      pcmBase64ToWavBlob(b64, sampleRate = 24000) {
+        const bin = atob(b64);
+        const pcmLen = bin.length;
+        const buf = new ArrayBuffer(44 + pcmLen);
+        const view = new DataView(buf);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + pcmLen, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, pcmLen, true);
+        const out = new Uint8Array(buf, 44);
+        for (let i = 0; i < pcmLen; i++) out[i] = bin.charCodeAt(i);
+        return new Blob([buf], { type: "audio/wav" });
+      },
+
+      async synthesizeGeminiClip(cacheKey, spokenText) {
+        const cached = await StorageManager.idbGet(IDB_CLIPS_STORE, cacheKey);
+        if (cached) return cached;
+        const apiKey = (state.settings.geminiKey || "").trim();
+        if (!apiKey || !navigator.onLine) return null;
+        try {
+          const prompt = `Read this bedtime message in a very warm, gentle, unhurried, soothing Indian English female voice suitable for a sleepy 8-year-old child:\n\n${spokenText}`;
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await this.fetchWithTimeout(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Sulafat" } } }
+              }
+            })
+          }, 12000);
+          if (!res.ok) return null;
+          const data = await res.json();
+          const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+          if (!part) return null;
+          const mime = part.inlineData.mimeType || "audio/L16;rate=24000";
+          let blob;
+          if (mime.includes("L16") || mime.includes("pcm")) {
+            const rateMatch = mime.match(/rate=(\d+)/);
+            blob = this.pcmBase64ToWavBlob(part.inlineData.data, rateMatch ? Number(rateMatch[1]) : 24000);
+          } else {
+            const bin = atob(part.inlineData.data);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            blob = new Blob([bytes], { type: mime });
+          }
+          await StorageManager.idbPut(IDB_CLIPS_STORE, cacheKey, blob);
+          return blob;
+        } catch {
+          return null;
+        }
+      },
+
+      async resolveRitualClip(clipFile, spokenText, profile) {
+        const tier = this.getRitualTierForProfile(profile);
+        if (tier.mode === "named_pack") {
+          const url = `${tier.base}/${clipFile}`;
+          if ((await this.validateUrl(url)).ok) return { src: url, label: tier.label };
+        }
+        if (tier.mode === "gemini_live") {
+          const key = `${profile.slug}_${profile.gender}_${clipFile}`;
+          const blob = await this.synthesizeGeminiClip(key, spokenText);
+          if (blob) return { src: URL.createObjectURL(blob), isObjectUrl: true, label: tier.label };
+          const fallbackBase = profile.gender === "girl" ? "./audio/generic_girl" : "./audio/generic_boy";
+          const fallbackUrl = `${fallbackBase}/${clipFile}`;
+          if ((await this.validateUrl(fallbackUrl)).ok) {
+            return { src: fallbackUrl, label: profile.gender === "girl" ? "Studio Voice • Girl" : "Studio Voice • Boy" };
+          }
+        }
+        if (tier.mode === "generic_pack") {
+          const url = `${tier.base}/${clipFile}`;
+          if ((await this.validateUrl(url)).ok) return { src: url, label: tier.label };
+        }
+        return null;
+      },
+
+      buildOfflineUrlList() {
+        const urls = ["./audio/audio-index.json"];
+        StoryEngine.getAll().forEach(s => {
+          if (state.hosted.stories.has(s.id) || navigator.onLine) urls.push(`./audio/${s.id}.mp3`);
+        });
+        const profile = ProfileManager.getActive();
+        const clips = [
+          "breathe_intro.mp3", "aff_intro.mp3", "goodnight.mp3",
+          ...Array.from({ length: 20 }, (_, i) => `aff_${String(i + 1).padStart(2, "0")}.mp3`)
+        ];
+        if (profile && state.hosted.profiles[profile.slug]) {
+          clips.forEach(c => urls.push(`./audio/profiles/${profile.slug}/${c}`));
+        }
+        if (state.hosted.hasGenericBoy) clips.forEach(c => urls.push(`./audio/generic_boy/${c}`));
+        if (state.hosted.hasGenericGirl) clips.forEach(c => urls.push(`./audio/generic_girl/${c}`));
+        return Array.from(new Set(urls));
+      },
+
+      async downloadPack(specificUrls = null) {
+        if (!("caches" in window)) {
+          showToast("Offline caching is not supported in this browser.");
+          return;
+        }
+        if (!navigator.onLine) {
+          showToast("Connect to Wi-Fi or mobile data once to download offline audio.");
+          return;
+        }
+        const urls = specificUrls && specificUrls.length ? specificUrls : this.buildOfflineUrlList();
+        const btn = $("cacheOfflineBtn");
+        const retryBtn = $("retryFailedDownloadsBtn");
+        const pWrap = $("downloadProgressWrap");
+        const pFill = $("downloadBarFill");
+        const pText = $("downloadProgressText");
+
+        btn.disabled = true;
+        retryBtn.classList.add("hidden");
+        pWrap.classList.remove("hidden");
+
+        const cache = await caches.open(AUDIO_CACHE);
+        try {
+          const shellCache = await caches.open(SHELL_CACHE);
+          await shellCache.addAll(["./", "./index.html", "./manifest.json"]).catch(() => {});
+        } catch {}
+
+        let done = 0;
+        let ok = 0;
+        const failed = [];
+
+        for (const u of urls) {
+          done++;
+          const pct = Math.round((done / urls.length) * 100);
+          pFill.style.width = `${pct}%`;
+          pText.textContent = `Saving offline audio: ${done} of ${urls.length} (${ok} saved)…`;
+          try {
+            const already = await cache.match(u, { ignoreSearch: true });
+            if (already) { ok++; continue; }
+            const res = await this.fetchWithTimeout(u, {}, 12000);
+            if (res && res.ok) {
+              await cache.put(u, res.clone());
+              ok++;
+            } else {
+              failed.push(u);
+            }
+          } catch {
+            failed.push(u);
+          }
+        }
+
+        state.hosted.failedDownloads = failed;
+        btn.disabled = false;
+        await this.inspectOfflineCache();
+        renderAll();
+
+        if (failed.length === 0) {
+          pText.textContent = `✓ All ${ok} audio files saved for Airplane Mode!`;
+          showToast(`Saved ${ok} files for offline bedtime listening.`);
+        } else {
+          pText.textContent = `Saved ${ok} files • ${failed.length} could not download yet.`;
+          retryBtn.classList.remove("hidden");
+          showToast(`Saved ${ok} files. Tap "Retry Failed" to fetch the remaining ${failed.length}.`);
+        }
+      },
+
+      async clearOfflineAudio() {
+        if (!("caches" in window)) return;
+        await caches.delete(AUDIO_CACHE);
+        state.hosted.cachedStories.clear();
+        state.hosted.cachedTotalFiles = 0;
+        state.hosted.failedDownloads = [];
+        $("downloadProgressWrap").classList.add("hidden");
+        $("retryFailedDownloadsBtn").classList.add("hidden");
+        await this.scan(true);
+        showToast("Cleared offline audio cache.");
+      }
+    };
+
+
+    // =========================================================================
+    // 6B. SLEEP LULLABY ENGINE (10-Minute Calm Gentle Music With Gradual Fade)
+    //     Uses optional ./audio/sleep_lullaby.mp3 if hosted, otherwise renders
+    //     a seamless 48-second warm stereo ambient lullaby WAV in memory and
+    //     plays via native <audio loop> for smooth mobile/lock-screen playback.
+    // =========================================================================
+    const SleepLullabyEngine = {
+      DURATION_SEC: 600, // 10 minutes
+      BASE_GAIN: 0.62,   // Gently hushed relative to spoken narration
+      audio: new Audio(),
+      generatedUrl: null,
+      active: false,
+      paused: false,
+      isPreview: false,
+      durationSec: 600,
+      elapsedSec: 0,
+      lastTickMs: 0,
+      timerId: null,
+      sourceLabel: "Built-in Ambient Lullaby",
+
+      buildWarmLullabyUrl() {
+        if (this.generatedUrl) return this.generatedUrl;
+        const sr = 22050;
+        const dur = 48.0;
+        const n = Math.floor(sr * dur);
+        const L = new Float32Array(n);
+        const R = new Float32Array(n);
+
+        // Snap pad frequencies to exact integer cycles over 48s for zero loop seam
+        const snapFreq = (f) => Math.round(f * dur) / dur;
+        const chords = [
+          [146.83, 220.00, 293.66, 369.99], // D major warm
+          [123.47, 185.00, 246.94, 329.63], // Bm7 soft
+          [146.83, 196.00, 246.94, 369.99], // Gmaj7/D cozy
+          [146.83, 220.00, 277.18, 329.63]  // A/D gentle resolve
+        ];
+
+        // Layer 1: Warm slow-breathing harmonic pad (4 breaths across 48s)
+        const twoPi = Math.PI * 2;
+        const segLen = dur / 4.0;
+        for (let ci = 0; ci < chords.length; ci++) {
+          const center = (ci + 0.5) * segLen;
+          const freqs = chords[ci].map(snapFreq);
+          for (let i = 0; i < n; i++) {
+            const t = i / sr;
+            let dist = ((t - center + dur / 2) % dur);
+            if (dist < 0) dist += dur;
+            dist = Math.abs(dist - dur / 2);
+            if (dist >= 7.5) continue;
+            const env = 0.5 * (1.0 + Math.cos(Math.PI * dist / 7.5));
+            const breath = 0.78 + 0.22 * Math.sin(twoPi * (4.0 / dur) * t);
+            const w = env * breath * 0.055;
+            for (let fi = 0; fi < freqs.length; fi++) {
+              const ph = twoPi * freqs[fi] * t;
+              const sig = (0.76 * Math.sin(ph) + 0.19 * Math.sin(2 * ph) + 0.05 * Math.sin(3 * ph)) * w;
+              const pan = fi % 2 === 0 ? 0.64 : 0.36;
+              L[i] += sig * (1.0 - pan) * 1.4;
+              R[i] += sig * pan * 1.4;
+            }
+          }
+        }
+
+        // Layer 2: Sparse tender harp/celesta melody in D major pentatonic
+        const melody = [
+          [1.2, 587.33, 0.14, 0.35],
+          [4.0, 440.00, 0.12, 0.65],
+          [7.2, 369.99, 0.13, 0.40],
+          [10.0, 493.88, 0.11, 0.60],
+          [13.5, 440.00, 0.13, 0.38],
+          [16.8, 369.99, 0.12, 0.62],
+          [20.0, 329.63, 0.11, 0.42],
+          [23.0, 493.88, 0.12, 0.58],
+          [26.2, 587.33, 0.13, 0.36],
+          [29.4, 659.25, 0.10, 0.64],
+          [32.5, 587.33, 0.12, 0.42],
+          [35.8, 440.00, 0.12, 0.58],
+          [39.0, 369.99, 0.13, 0.40],
+          [42.2, 329.63, 0.11, 0.60],
+          [45.2, 293.66, 0.13, 0.50]
+        ];
+        const noteLen = Math.floor(4.6 * sr);
+        for (let m = 0; m < melody.length; m++) {
+          const [startS, freq, amp, pan] = melody[m];
+          const sIdx = Math.floor(startS * sr);
+          const gL = (1.0 - pan) * 1.4 * amp;
+          const gR = pan * 1.4 * amp;
+          for (let j = 0; j < noteLen; j++) {
+            const nt = j / sr;
+            let atk = nt < 0.065 ? (0.5 - 0.5 * Math.cos(Math.PI * (nt / 0.065))) : 1.0;
+            const dec = Math.exp(-nt / 1.45);
+            const env = atk * dec;
+            const tone = (
+              0.78 * Math.sin(twoPi * freq * nt) +
+              0.17 * Math.sin(twoPi * freq * 2.0 * nt) * Math.exp(-nt / 0.65) +
+              0.05 * Math.sin(twoPi * freq * 3.0 * nt) * Math.exp(-nt / 0.30)
+            ) * env;
+            const pos = (sIdx + j) % n;
+            L[pos] += tone * gL;
+            R[pos] += tone * gR;
+          }
+        }
+
+        // Gentle circular stereo shimmer + soft one-pole low-pass warmth
+        const d1 = Math.floor(0.38 * sr);
+        const d2 = Math.floor(0.61 * sr);
+        const outL = new Float32Array(n);
+        const outR = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const i1 = (i - d1 + n) % n;
+          const i2 = (i - d2 + n) % n;
+          outL[i] = L[i] + 0.24 * R[i1] + 0.14 * L[i2];
+          outR[i] = R[i] + 0.24 * L[i1] + 0.14 * R[i2];
+        }
+        const alpha = 0.34;
+        let yL = outL[n - 1], yR = outR[n - 1];
+        let peak = 0.001;
+        for (let i = 0; i < n; i++) {
+          yL += alpha * (outL[i] - yL);
+          yR += alpha * (outR[i] - yR);
+          outL[i] = yL;
+          outR[i] = yR;
+          const aL = Math.abs(yL), aR = Math.abs(yR);
+          if (aL > peak) peak = aL;
+          if (aR > peak) peak = aR;
+        }
+
+        // Normalize gently to warm bedtime peak (~0.58) and encode 16-bit stereo WAV
+        const norm = 0.58 / peak;
+        const dataBytes = n * 4;
+        const buf = new ArrayBuffer(44 + dataBytes);
+        const view = new DataView(buf);
+        const writeStr = (off, s) => { for (let k = 0; k < s.length; k++) view.setUint8(off + k, s.charCodeAt(k)); };
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + dataBytes, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 2, true);
+        view.setUint32(24, sr, true);
+        view.setUint32(28, sr * 4, true);
+        view.setUint16(32, 4, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, dataBytes, true);
+        let offset = 44;
+        for (let i = 0; i < n; i++) {
+          const sL = Math.max(-1, Math.min(1, outL[i] * norm));
+          const sR = Math.max(-1, Math.min(1, outR[i] * norm));
+          view.setInt16(offset, Math.round(sL * 32767), true);
+          view.setInt16(offset + 2, Math.round(sR * 32767), true);
+          offset += 4;
+        }
+        const blob = new Blob([buf], { type: "audio/wav" });
+        this.generatedUrl = URL.createObjectURL(blob);
+        return this.generatedUrl;
+      },
+
+      computeEnvelope(elapsed, total) {
+        if (elapsed <= 0) return 0;
+        if (elapsed >= total) return 0;
+        // Soft 6s fade-in (or 2s during 15s preview)
+        const fadeIn = total <= 30 ? 2.0 : 6.0;
+        if (elapsed < fadeIn) {
+          return 0.5 - 0.5 * Math.cos(Math.PI * (elapsed / fadeIn));
+        }
+        // Gradual fade-out: last 7 minutes of a 10-minute session (or last 4s of preview)
+        const fadeStart = total <= 30 ? Math.max(fadeIn, total - 4.0) : 180.0;
+        if (elapsed <= fadeStart) return 1.0;
+        const progress = Math.min(1, (elapsed - fadeStart) / Math.max(1, total - fadeStart));
+        return Math.pow(Math.cos(progress * (Math.PI / 2)), 1.65);
+      },
+
+      applyGain() {
+        const userVol = Math.max(0, Math.min(1, state.settings.volume));
+        const muted = !!state.settings.muted || userVol === 0;
+        const env = this.active ? this.computeEnvelope(this.elapsedSec, this.durationSec) : 0;
+        const target = muted ? 0 : Math.max(0, Math.min(1, userVol * this.BASE_GAIN * env));
+        try { this.audio.volume = target; } catch {}
+        this.audio.muted = muted;
+      },
+
+      updateUI() {
+        const rem = Math.max(0, Math.ceil(this.durationSec - this.elapsedSec));
+        const ratioLeft = Math.max(0, Math.min(1, rem / Math.max(1, this.durationSec)));
+        if (this.isPreview) {
+          const pBtn = $("previewSleepMusicBtn");
+          if (pBtn) pBtn.textContent = this.active ? `⏹ Stop Preview (${rem}s)` : "🎵 Preview Lullaby (15s)";
+          return;
+        }
+
+        const card = $("sleepMusicCard");
+        const toggleBtn = $("toggleSleepMusicBtn");
+        const stopBtn = $("stopSleepMusicBtn");
+        const timerEl = $("sleepMusicTimer");
+        const barEl = $("sleepFadeBarFill");
+        const subEl = $("sleepMusicSub");
+        const titleEl = $("sleepMusicTitle");
+        const iconEl = $("sleepRestIcon");
+
+        if (!card) return;
+        if (this.active) {
+          iconEl.textContent = this.paused ? "🌙" : "🎵";
+          titleEl.textContent = this.paused ? "🎵 Sleep Lullaby (Paused)" : "🎵 Gentle Sleep Lullaby";
+          timerEl.textContent = fmtTime(rem);
+          barEl.style.width = `${Math.round(ratioLeft * 100)}%`;
+          subEl.textContent = this.elapsedSec >= 180
+            ? "Fading gradually towards pure silence…"
+            : "Soft calming music • Fades gently over 10 minutes";
+          toggleBtn.textContent = this.paused ? "▶ Resume Music" : "⏸ Pause Music";
+          stopBtn.classList.remove("hidden");
+          $("sleepQuietNote").textContent = "Resting peacefully with calm bedtime music";
+          // Deepen screen dimming smoothly as the 10 minutes progress
+          if (player.active && player.phase === "sleep") {
+            const dimProg = Math.min(1, this.elapsedSec / Math.max(1, this.durationSec));
+            BedtimePlayer.setScreenDim(0.56 + dimProg * 0.22);
+          }
+        } else {
+          iconEl.textContent = "✨";
+          titleEl.textContent = "🎵 Gentle Sleep Lullaby";
+          timerEl.textContent = "10:00";
+          barEl.style.width = "0%";
+          subEl.textContent = "Play 10 minutes of calming music that fades softly to silence.";
+          toggleBtn.textContent = "▶ Play 10m Sleep Music";
+          stopBtn.classList.add("hidden");
+        }
+      },
+
+      async resolveSource() {
+        const customUrl = "./audio/sleep_lullaby.mp3";
+        const check = await AudioEngine.validateUrl(customUrl);
+        if (check.ok) {
+          this.sourceLabel = "Custom Studio Sleep Music";
+          return customUrl;
+        }
+        this.sourceLabel = "Built-in Ambient Lullaby";
+        return this.buildWarmLullabyUrl();
+      },
+
+      async start(durationSec = 600, isPreview = false) {
+        this.stop(true);
+        this.durationSec = durationSec;
+        this.elapsedSec = 0;
+        this.paused = false;
+        this.isPreview = isPreview;
+        this.active = true;
+
+        const src = await this.resolveSource();
+        if (!this.active) return;
+
+        this.audio.loop = true;
+        this.audio.preload = "auto";
+        this.audio.src = src;
+        this.applyGain();
+
+        try {
+          await this.audio.play();
+        } catch {
+          this.paused = true;
+          this.updateUI();
+          if (!isPreview) showToast("Tap Resume Music to start the 10-minute lullaby.");
+          return;
+        }
+
+        if (!isPreview) {
+          const prof = ProfileManager.getActive();
+          BedtimePlayer.updateMediaSession(
+            `Gentle Sleep Music • ${prof ? prof.name : "Moonbeam"}`,
+            "10-Minute Gradual Fade"
+          );
+          $("pillMusic").classList.remove("done");
+          $("pillMusic").classList.add("active");
+          $("playerUtilityDock").classList.remove("hidden");
+          BedtimePlayer.updateJourney(98, "Phase 5 • 10m Sleep Music");
+        }
+
+        this.lastTickMs = Date.now();
+        this.updateUI();
+
+        this.timerId = setInterval(() => {
+          if (!this.active) { clearInterval(this.timerId); this.timerId = null; return; }
+          const now = Date.now();
+          const dt = (now - this.lastTickMs) / 1000;
+          this.lastTickMs = now;
+          if (!this.paused) {
+            this.elapsedSec += dt;
+            this.applyGain();
+            if (this.elapsedSec >= this.durationSec) {
+              const wasPreview = this.isPreview;
+              this.stop(false);
+              if (!wasPreview && player.active) {
+                $("pillMusic").classList.remove("active");
+                $("pillMusic").classList.add("done");
+                $("sleepQuietNote").textContent = "Pure silence • Sweet dreams";
+                $("playerUtilityDock").classList.add("hidden");
+                BedtimePlayer.updateJourney(100, "Quiet Rest");
+                BedtimePlayer.setScreenDim(0.78);
+                BedtimePlayer.releaseWakeLock();
+              }
+              return;
+            }
+          }
+          this.updateUI();
+        }, 250);
+      },
+
+      togglePauseOrStart() {
+        if (!this.active) {
+          this.start(this.DURATION_SEC, false);
+          return;
+        }
+        this.paused = !this.paused;
+        this.lastTickMs = Date.now();
+        if (this.paused) {
+          this.audio.pause();
+        } else {
+          this.applyGain();
+          this.audio.play().catch(() => {});
+        }
+        this.updateUI();
+      },
+
+      stop(silent = false) {
+        const wasPreview = this.isPreview;
+        clearInterval(this.timerId);
+        this.timerId = null;
+        this.active = false;
+        this.paused = false;
+        this.isPreview = false;
+        this.elapsedSec = 0;
+        try {
+          this.audio.pause();
+          this.audio.currentTime = 0;
+        } catch {}
+        if (wasPreview) {
+          const pBtn = $("previewSleepMusicBtn");
+          if (pBtn) pBtn.textContent = "🎵 Preview Lullaby (15s)";
+        }
+        if (!silent) {
+          this.updateUI();
+          if (!wasPreview && player.active && player.phase === "sleep") {
+            $("pillMusic").classList.remove("active");
+            $("pillMusic").classList.add("done");
+            $("sleepQuietNote").textContent = "Pure silence • Sweet dreams";
+            $("playerUtilityDock").classList.add("hidden");
+            BedtimePlayer.updateJourney(100, "Quiet Rest");
+          }
+        }
+      },
+
+      togglePreview() {
+        if (this.active && this.isPreview) {
+          this.stop(false);
+          showToast("Stopped lullaby preview.");
+        } else {
+          this.start(15, true);
+          showToast("Playing 15-second gentle lullaby preview…");
+        }
+      }
+    };
+
+    // =========================================================================
+    // 7. BEDTIME PLAYER (Phase 2 Enhanced: Moon Breath, Journey Bar, Read-Along
+    //    Highlight, Volume/Mute, Replay, Sleep Timer, Gradual Dim & Exit Guard)
+    // =========================================================================
     function fmtTime(sec) {
       if (!isFinite(sec) || sec < 0) return "0:00";
       const m = Math.floor(sec / 60);
@@ -849,809 +2235,838 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
       return `${m}:${String(s).padStart(2, "0")}`;
     }
 
-    function estimateStoryMinutes(story) {
-      const words = (story.title + " " + story.paragraphs.join(" ") + " " + (story.moral || "")).split(/\s+/).length;
-      return (words / 128 + (story.paragraphs.length + 2) * (1.15 / 60)).toFixed(1);
-    }
+    const BedtimePlayer = {
+      // ---- Audio Volume & Mute ----
+      applyVolumeUI() {
+        const vol = Math.max(0, Math.min(1, state.settings.volume));
+        const muted = !!state.settings.muted || vol === 0;
+        try { player.audio.volume = vol; } catch {}
+        player.audio.muted = muted;
+        $("volumeSlider").value = String(Math.round(vol * 100));
+        $("volumePct").textContent = muted ? "Muted" : `${Math.round(vol * 100)}%`;
+        $("muteBtn").textContent = muted ? "🔇" : (vol < 0.45 ? "🔉" : "🔊");
+        $("muteBtn").classList.toggle("muted", muted);
+        if (SleepLullabyEngine.active) SleepLullabyEngine.applyGain();
+      },
 
-    function pronounsFor(name, gender) {
-      const g = gender === "girl" ? "girl" : "boy";
-      const n = (name || "").trim();
-      const ns = n ? (n.toLowerCase().endsWith("s") ? `${n}'` : `${n}'s`) : "";
-      return g === "girl"
-        ? { N: n, Ns: ns, child: "girl", he: "she", his: "her", him: "her", himself: "herself" }
-        : { N: n, Ns: ns, child: "boy", he: "he", his: "his", him: "him", himself: "himself" };
-    }
+      setVolume(ratio) {
+        const clamped = Math.max(0, Math.min(1, ratio));
+        state.settings.volume = clamped;
+        if (clamped > 0 && state.settings.muted) state.settings.muted = false;
+        StorageManager.save();
+        this.applyVolumeUI();
+      },
 
-    function formatTemplate(tpl, p) {
-      return tpl.replace(/\{(N|Ns|child|he|his|him|himself)\}/g, (_, k) => p[k] || "");
-    }
+      toggleMute() {
+        state.settings.muted = !state.settings.muted;
+        if (!state.settings.muted && state.settings.volume === 0) state.settings.volume = 0.6;
+        StorageManager.save();
+        this.applyVolumeUI();
+      },
 
-    function getRitualTexts(profile) {
-      const p = pronounsFor(profile.name, profile.gender);
-      const breathe = `Good evening, ${p.N}. Settle softly into your pillow, close your eyes gently, and let your shoulders relax. Take a slow, deep breath in through your nose, and breathe out gently like a quiet evening breeze. Once more, breathe in calm and peace, and breathe out the whole busy day. One last soft breath in, and let your whole body grow warm, cozy, and still. Tonight's story is ready for you, ${p.N}.`;
-      const affIntro = `Now rest your head softly, ${p.N}, and listen to five gentle thoughts for your heart tonight.`;
-      const goodnight = `You did so well today, ${p.N}. Tomorrow will bring bright new moments, and right now there is nothing left to do except rest. Goodnight, sweet ${p.N}. Sleep peacefully, and have the gentlest dreams.`;
-      const affirmations = (MOONBEAM_DATA.affirmations || []).map(a => ({
-        id: a.id,
-        text: formatTemplate(a.named, p)
-      }));
-      return { breathe, affIntro, goodnight, affirmations };
-    }
+      // ---- Gradual Screen Dimming ----
+      setScreenDim(opacity) {
+        player.targetDim = Math.max(0, Math.min(0.82, opacity));
+        this.refreshDimLayer();
+      },
 
-    // ---------- Persistence ----------
-    function saveState() {
-      const payload = {
-        profiles: state.profiles,
-        activeProfileId: state.activeProfileId,
-        mode: state.mode,
-        settings: state.settings
-      };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch {}
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.profiles)) state.profiles = parsed.profiles;
-          if (parsed.activeProfileId) state.activeProfileId = parsed.activeProfileId;
-          if (parsed.mode) state.mode = parsed.mode;
-          if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
+      refreshDimLayer() {
+        const layer = $("bedtimeDimLayer");
+        if (!layer) return;
+        if (!player.active || !state.settings.autoDim) {
+          layer.style.opacity = "0";
+          return;
         }
-      } catch {}
-    }
+        const now = Date.now();
+        if (now < player.wakeDimUntil) {
+          layer.style.opacity = String(Math.min(0.08, player.targetDim));
+        } else {
+          layer.style.opacity = String(player.targetDim);
+        }
+      },
 
-    function getActiveProfile() {
-      return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0] || null;
-    }
+      temporarilyBrighten() {
+        if (!player.active || player.targetDim <= 0.1) return;
+        player.wakeDimUntil = Date.now() + 5000;
+        this.refreshDimLayer();
+        clearTimeout(player.wakeDimTimerId);
+        player.wakeDimTimerId = setTimeout(() => this.refreshDimLayer(), 5150);
+      },
 
-    function upsertProfile(name, gender) {
-      const cleanName = name.trim();
-      const slug = slugify(cleanName);
-      const existing = state.profiles.find(p => p.slug === slug);
-      if (existing) {
-        existing.name = cleanName;
-        existing.gender = gender;
-        state.activeProfileId = existing.id;
-      } else {
-        const prof = {
-          id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-          name: cleanName,
-          slug,
-          gender,
-          litStars: [],
-          nextIndex: 0,
-          lastAffirmIds: []
-        };
-        state.profiles.push(prof);
-        state.activeProfileId = prof.id;
-      }
-      saveState();
-      const stories = MOONBEAM_DATA.stories || [];
-      const prof = getActiveProfile();
-      if (stories.length && prof) {
-        const idx = Math.min(prof.nextIndex || 0, stories.length - 1);
-        state.selectedStoryId = stories[idx].id;
-      }
-    }
+      // ---- Visual Bedtime Journey Progress Bar ----
+      updateJourney(pct, label) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        $("journeyFill").style.width = `${clamped}%`;
+        $("journeyPct").textContent = `${clamped}%`;
+        if (label) $("journeyLabel").textContent = label;
+      },
 
-    // ---------- IndexedDB Cache for Guest Gemini Studio Clips ----------
-    function openGuestDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
+      // ---- Sleep Timer (Off / 5m / 10m / 15m) ----
+      setSleepTimer(minutes) {
+        clearInterval(player.sleepTimerId);
+        clearInterval(player.fadeIntervalId);
+        player.sleepTimerId = null;
+        player.fadeIntervalId = null;
+        player.sleepTimerMin = minutes;
 
-    async function idbGet(key) {
-      try {
-        const db = await openGuestDB();
-        return await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_STORE, "readonly");
-          const req = tx.objectStore(IDB_STORE).get(key);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => reject(req.error);
+        document.querySelectorAll(".st-pill").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.st) === minutes);
         });
-      } catch { return null; }
-    }
 
-    async function idbPut(key, blob) {
-      try {
-        const db = await openGuestDB();
-        return await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_STORE, "readwrite");
-          tx.objectStore(IDB_STORE).put(blob, key);
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch { return false; }
-    }
+        const pill = $("sleepCountdownPill");
+        if (!minutes || minutes <= 0) {
+          player.sleepTimerEndMs = 0;
+          pill.classList.add("hidden");
+          return;
+        }
 
-    async function idbClear() {
-      try {
-        const db = await openGuestDB();
-        return await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_STORE, "readwrite");
-          tx.objectStore(IDB_STORE).clear();
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch { return false; }
-    }
+        player.sleepTimerEndMs = Date.now() + minutes * 60 * 1000;
+        pill.classList.remove("hidden");
+        pill.textContent = `🌙 Sleep in ${fmtTime(minutes * 60)}`;
+        showToast(`Sleep timer set for ${minutes} minutes.`);
 
-    function pcmBase64ToWavBlob(b64, sampleRate = 24000) {
-      const bin = atob(b64);
-      const pcmLen = bin.length;
-      const buf = new ArrayBuffer(44 + pcmLen);
-      const view = new DataView(buf);
-      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-      writeStr(0, "RIFF");
-      view.setUint32(4, 36 + pcmLen, true);
-      writeStr(8, "WAVE");
-      writeStr(12, "fmt ");
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, "data");
-      view.setUint32(40, pcmLen, true);
-      const out = new Uint8Array(buf, 44);
-      for (let i = 0; i < pcmLen; i++) out[i] = bin.charCodeAt(i);
-      return new Blob([buf], { type: "audio/wav" });
-    }
-
-    async function synthesizeGeminiStudioClip(cacheKey, spokenText) {
-      const cached = await idbGet(cacheKey);
-      if (cached) return cached;
-      const apiKey = (state.settings.geminiKey || "").trim();
-      if (!apiKey || !navigator.onLine) return null;
-      const prompt = `Read this bedtime message in a very warm, gentle, unhurried, soothing Indian English female voice suitable for a sleepy 8-year-old child:\n\n${spokenText}`;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const body = {
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            voiceConfig: { prebuiltVoiceConfig: { voiceName: "Sulafat" } }
+        player.sleepTimerId = setInterval(() => {
+          if (!player.active) { this.setSleepTimer(0); return; }
+          const leftSec = Math.max(0, Math.ceil((player.sleepTimerEndMs - Date.now()) / 1000));
+          pill.textContent = `🌙 Sleep in ${fmtTime(leftSec)}`;
+          if (leftSec <= 0) {
+            clearInterval(player.sleepTimerId);
+            player.sleepTimerId = null;
+            this.fadeOutToSleep();
           }
-        }
-      };
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
-      if (!part) return null;
-      const mime = part.inlineData.mimeType || "audio/L16;rate=24000";
-      let blob;
-      if (mime.includes("L16") || mime.includes("pcm")) {
-        const rateMatch = mime.match(/rate=(\d+)/);
-        blob = pcmBase64ToWavBlob(part.inlineData.data, rateMatch ? Number(rateMatch[1]) : 24000);
-      } else {
-        const bin = atob(part.inlineData.data);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        blob = new Blob([bytes], { type: mime });
-      }
-      await idbPut(cacheKey, blob);
-      return blob;
-    }
+        }, 1000);
+      },
 
-    // ---------- Hosted Audio Auto-Detection ----------
-    async function probeUrlExists(url) {
-      try {
-        const res = await fetch(url, { method: "HEAD", cache: "no-store" });
-        return res.ok;
-      } catch {
-        return false;
-      }
-    }
+      fadeOutToSleep() {
+        const token = player.cancelToken;
+        const startVol = player.audio.muted ? 0 : (player.audio.volume || state.settings.volume);
+        const startLullabyVol = SleepLullabyEngine.active ? (SleepLullabyEngine.audio.volume || 0) : 0;
+        let step = 0;
+        const totalSteps = 20; // 4 seconds gentle fade
+        clearInterval(player.fadeIntervalId);
+        player.fadeIntervalId = setInterval(() => {
+          if (token !== player.cancelToken || !player.active) {
+            clearInterval(player.fadeIntervalId);
+            return;
+          }
+          step++;
+          const ratio = Math.max(0, 1 - step / totalSteps);
+          try { player.audio.volume = startVol * ratio; } catch {}
+          if (SleepLullabyEngine.active) {
+            try { SleepLullabyEngine.audio.volume = startLullabyVol * ratio; } catch {}
+          }
+          if (step >= totalSteps) {
+            clearInterval(player.fadeIntervalId);
+            player.fadeIntervalId = null;
+            SleepLullabyEngine.stop(true);
+            this.enterQuietSleep("Sleep timer finished • Sweet dreams", false);
+            this.applyVolumeUI();
+          }
+        }, 200);
+      },
 
-    async function scanHostedAudio(silent = true) {
-      if (location.protocol === "file:") {
-        state.hosted.scanned = true;
-        renderAll();
-        if (!silent) showToast("Open over HTTPS or localhost to detect hosted ./audio/ files.");
-        return;
-      }
-
-      state.hosted.stories.clear();
-      state.hosted.profiles = {};
-      state.hosted.hasGenericBoy = false;
-      state.hosted.hasGenericGirl = false;
-
-      // 1. Try fast audio-index.json first
-      let indexed = false;
-      try {
-        const res = await fetch("./audio/audio-index.json", { cache: "no-store" });
-        if (res.ok) {
-          const idx = await res.json();
-          (idx.stories || []).forEach(id => state.hosted.stories.add(String(id).padStart(2, "0")));
-          state.hosted.profiles = idx.profiles || {};
-          state.hosted.hasGenericBoy = !!idx.hasGenericBoy;
-          state.hosted.hasGenericGirl = !!idx.hasGenericGirl;
-          indexed = true;
-        }
-      } catch {}
-
-      // 2. Also verify active profile & stories directly in parallel if index missing
-      if (!indexed) {
-        const stories = MOONBEAM_DATA.stories || [];
-        await Promise.all([
-          ...stories.map(async s => {
-            if (await probeUrlExists(`./audio/${s.id}.mp3`)) state.hosted.stories.add(s.id);
-          }),
-          (async () => { state.hosted.hasGenericBoy = await probeUrlExists("./audio/generic_boy/breathe_intro.mp3"); })(),
-          (async () => { state.hosted.hasGenericGirl = await probeUrlExists("./audio/generic_girl/breathe_intro.mp3"); })()
-        ]);
-      }
-
-      // Always directly check active profile slug in case parent uploaded a new profile folder manually
-      const prof = getActiveProfile();
-      if (prof && !state.hosted.profiles[prof.slug]) {
-        if (await probeUrlExists(`./audio/profiles/${prof.slug}/breathe_intro.mp3`)) {
-          state.hosted.profiles[prof.slug] = { slug: prof.slug, name: prof.name, gender: prof.gender };
-        }
-      }
-
-      state.hosted.scanned = true;
-      renderAll();
-      if (!silent) {
-        showToast(`Ready: ${state.hosted.stories.size} studio stories & ${Object.keys(state.hosted.profiles).length} named pack(s)`);
-      }
-    }
-
-    function getRitualTierForProfile(profile) {
-      if (!profile) return { mode: "none", label: "Setup Child", ok: false };
-      if (state.hosted.profiles[profile.slug]) {
-        return {
-          mode: "named_pack",
-          base: `./audio/profiles/${profile.slug}`,
-          label: `Studio Pack • ${profile.name}`,
-          ok: true
-        };
-      }
-      if ((state.settings.geminiKey || "").trim() && navigator.onLine) {
-        return {
-          mode: "gemini_live",
-          base: null,
-          label: `Live Studio • ${profile.name}`,
-          ok: true
-        };
-      }
-      if (profile.gender === "girl" && state.hosted.hasGenericGirl) {
-        return {
-          mode: "generic_pack",
-          base: "./audio/generic_girl",
-          label: "Studio Pack • Girl",
-          ok: true
-        };
-      }
-      if (profile.gender === "boy" && state.hosted.hasGenericBoy) {
-        return {
-          mode: "generic_pack",
-          base: "./audio/generic_boy",
-          label: "Studio Pack • Boy",
-          ok: true
-        };
-      }
-      return {
-        mode: "missing",
-        base: null,
-        label: "Upload audio/ folder",
-        ok: false
-      };
-    }
-
-    // ---------- Audio Playback Helpers (100% Studio Audio Only) ----------
-    function clearAudioUrl() {
-      if (player.activeObjectUrl) {
-        URL.revokeObjectURL(player.activeObjectUrl);
-        player.activeObjectUrl = null;
-      }
-    }
-
-    function stopCurrentAudio() {
-      player.audio.onended = null;
-      player.audio.onerror = null;
-      player.audio.ontimeupdate = null;
-      player.audio.pause();
-      player.audio.removeAttribute("src");
-      player.audio.load();
-      clearAudioUrl();
-    }
-
-    async function resolveRitualClipSrc(clipFile, spokenText, profile) {
-      const tier = getRitualTierForProfile(profile);
-      if (tier.mode === "named_pack") {
-        return { src: `${tier.base}/${clipFile}`, label: tier.label };
-      }
-      if (tier.mode === "gemini_live") {
-        const key = `${profile.slug}_${profile.gender}_${clipFile}`;
-        const blob = await synthesizeGeminiStudioClip(key, spokenText);
-        if (blob) {
-          const url = URL.createObjectURL(blob);
-          return { src: url, isObjectUrl: true, label: tier.label };
-        }
-        // Fallback to pre-built Python generic studio pack if Gemini network hiccups
-        if (profile.gender === "girl" && state.hosted.hasGenericGirl) {
-          return { src: `./audio/generic_girl/${clipFile}`, label: "Studio Pack • Girl" };
-        }
-        if (profile.gender === "boy" && state.hosted.hasGenericBoy) {
-          return { src: `./audio/generic_boy/${clipFile}`, label: "Studio Pack • Boy" };
-        }
-      }
-      if (tier.mode === "generic_pack") {
-        return { src: `${tier.base}/${clipFile}`, label: tier.label };
-      }
-      return null;
-    }
-
-    function playUrlAndWait(srcObj, token) {
-      return new Promise((resolve) => {
-        if (!srcObj || token !== player.cancelToken) { resolve(false); return; }
-        stopCurrentAudio();
-        if (srcObj.isObjectUrl) player.activeObjectUrl = srcObj.src;
-        player.audio.src = srcObj.src;
-        player.audio.onended = () => resolve(true);
-        player.audio.onerror = () => resolve(false);
-        const playPromise = player.audio.play();
-        if (playPromise && playPromise.catch) {
-          playPromise.catch(() => resolve(false));
-        }
-      });
-    }
-
-    function sleepPausable(ms, token) {
-      return new Promise((resolve) => {
-        let remaining = ms;
-        let last = Date.now();
-        const tick = () => {
-          if (token !== player.cancelToken) { resolve(false); return; }
-          const now = Date.now();
-          if (!player.paused) remaining -= (now - last);
-          last = now;
-          if (remaining <= 0) { resolve(true); return; }
-          player.pauseTimeoutId = setTimeout(tick, 120);
-        };
-        player.pauseTimeoutId = setTimeout(tick, 120);
-      });
-    }
-
-    // ---------- Wake Lock & Media Session ----------
-    async function requestWakeLock() {
-      try {
-        if ("wakeLock" in navigator) {
-          player.wakeLock = await navigator.wakeLock.request("screen");
-        }
-      } catch {}
-    }
-    function releaseWakeLock() {
-      try { if (player.wakeLock) { player.wakeLock.release(); player.wakeLock = null; } } catch {}
-    }
-
-    function updateMediaSession(title, phaseLabel) {
-      if (!("mediaSession" in navigator)) return;
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title,
-          artist: "Moonbeam Tales Studio",
-          album: phaseLabel
-        });
-      } catch {}
-    }
-
-    // ---------- 5-of-20 Random Affirmation Picker ----------
-    function pickFiveAffirmations(profile) {
-      const all = (MOONBEAM_DATA.affirmations || []).slice();
-      const lastSet = new Set(profile.lastAffirmIds || []);
-      const fresh = all.filter(a => !lastSet.has(a.id));
-      const pool = fresh.length >= 5 ? fresh : all;
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-      const picked = pool.slice(0, 5);
-      profile.lastAffirmIds = picked.map(a => a.id);
-      saveState();
-      const p = pronounsFor(profile.name, profile.gender);
-      return picked.map(a => ({ id: a.id, text: formatTemplate(a.named, p) }));
-    }
-
-    // ---------- Ritual Phase Controller ----------
-    function setPhasePills(activePhase) {
-      const order = ["breathe", "story", "affirm", "goodnight"];
-      const map = { breathe: "pillBreathe", story: "pillStory", affirm: "pillAffirm", goodnight: "pillNight" };
-      const activeIdx = order.indexOf(activePhase);
-      order.forEach((ph, i) => {
-        const el = $(map[ph]);
-        el.classList.remove("active", "done");
-        if (ph === activePhase) el.classList.add("active");
-        else if (activeIdx === -1 || i < activeIdx) el.classList.add("done");
-      });
-
-      $("stageBreathe").classList.toggle("hidden", activePhase !== "breathe");
-      $("stageStory").classList.toggle("hidden", activePhase !== "story");
-      $("stageAffirm").classList.toggle("hidden", activePhase !== "affirm");
-      $("stageGoodnight").classList.toggle("hidden", activePhase !== "goodnight" && activePhase !== "sleep");
-    }
-
-    function clearPhaseTimers() {
-      clearInterval(player.breatheTimerId);
-      clearInterval(player.breathCycleId);
-      clearTimeout(player.pauseTimeoutId);
-      player.breatheTimerId = null;
-      player.breathCycleId = null;
-      player.pauseTimeoutId = null;
-    }
-
-    function closePlayer() {
-      player.cancelToken++;
-      player.active = false;
-      player.paused = false;
-      player.phase = null;
-      clearPhaseTimers();
-      stopCurrentAudio();
-      releaseWakeLock();
-      $("playerOverlay").classList.remove("open");
-      renderAll();
-    }
-
-    async function startSession(storyId) {
-      const profile = getActiveProfile();
-      if (!profile) { openChildModal(true); return; }
-      const stories = MOONBEAM_DATA.stories || [];
-      const story = stories.find(s => s.id === storyId) || stories[0];
-      if (!story) return;
-
-      player.cancelToken++;
-      const token = player.cancelToken;
-      player.active = true;
-      player.paused = false;
-      player.story = story;
-      state.selectedStoryId = story.id;
-      clearPhaseTimers();
-      stopCurrentAudio();
-
-      $("playerOverlay").classList.add("open");
-      $("goodnightActiveView").classList.remove("hidden");
-      $("sleepQuietView").classList.remove("active");
-      requestWakeLock();
-
-      if (state.mode === "full") {
-        await runBreathePhase(token);
-      } else {
-        await runStoryPhase(token);
-      }
-    }
-
-    async function runBreathePhase(token) {
-      if (token !== player.cancelToken) return;
-      player.phase = "breathe";
-      player.paused = false;
-      player.breatheTotal = MOONBEAM_DATA.breatheSeconds || 45;
-      player.breatheLeft = player.breatheTotal;
-      setPhasePills("breathe");
-      $("pauseBreatheBtn").textContent = "⏸ Pause";
-      $("breathTimer").textContent = fmtTime(player.breatheLeft);
-
-      const profile = getActiveProfile();
-      const texts = getRitualTexts(profile);
-      updateMediaSession(`Breathe Deeply • ${profile.name}`, "Phase 1 of 4");
-
-      // Visual 4s inhale -> 2s hold -> 5s exhale breathing pacer
-      const orb = $("breathOrb");
-      const cue = $("breathCue");
-      let cycleSec = 0;
-      const updateBreathVisual = () => {
-        const t = cycleSec % 11;
-        orb.classList.remove("inhale", "hold", "exhale");
-        if (t < 4) { orb.classList.add("inhale"); cue.textContent = "Breathe in softly…"; }
-        else if (t < 6) { orb.classList.add("hold"); cue.textContent = "Hold gently…"; }
-        else { orb.classList.add("exhale"); cue.textContent = "Breathe out slowly…"; }
-      };
-      updateBreathVisual();
-
-      // Play studio breathing audio alongside the 45s visual timer
-      const srcObj = await resolveRitualClipSrc("breathe_intro.mp3", texts.breathe, profile);
-      if (token !== player.cancelToken) return;
-      $("breathVoiceBadge").textContent = srcObj ? srcObj.label : "Quiet Guided Breathing";
-      if (srcObj) {
-        playUrlAndWait(srcObj, token);
-      }
-
-      player.breatheTimerId = setInterval(() => {
-        if (token !== player.cancelToken) { clearPhaseTimers(); return; }
-        if (player.paused) return;
-        player.breatheLeft--;
-        cycleSec++;
-        $("breathTimer").textContent = fmtTime(Math.max(0, player.breatheLeft));
-        updateBreathVisual();
-        if (player.breatheLeft <= 0) {
-          clearPhaseTimers();
-          runStoryPhase(token);
-        }
-      }, 1000);
-    }
-
-    async function runStoryPhase(token) {
-      if (token !== player.cancelToken) return;
-      clearPhaseTimers();
-      stopCurrentAudio();
-      player.phase = "story";
-      player.paused = false;
-      setPhasePills("story");
-
-      const story = player.story;
-      $("stageStoryConstellation").textContent = `${story.constellation.toUpperCase()} • STORY ${story.id}`;
-      $("stageStoryTitle").textContent = story.title;
-      $("playPauseStoryBtn").textContent = "⏸ Pause";
-      $("storyProgressFill").style.width = "0%";
-      $("storyTimeCur").textContent = "0:00";
-      $("storyTimeDur").textContent = `~${estimateStoryMinutes(story)}m`;
-      $("skipToAffirmBtn").classList.toggle("hidden", state.mode === "story");
-
-      // Populate optional read-along
-      const box = $("readAlongBox");
-      box.innerHTML = story.paragraphs.map(p => `<p>${p}</p>`).join("") +
-        (story.moral ? `<div class="read-along-moral">✨ ${story.moral}</div>` : "");
-      box.classList.toggle("hidden", !state.settings.readAlong);
-
-      updateMediaSession(story.title, "Moonbeam Tales Story");
-
-      const mp3Url = `./audio/${story.id}.mp3`;
-      $("stageStoryVoiceBadge").textContent = state.hosted.stories.has(story.id)
-        ? "Studio Indian English Narration"
-        : "Loading Studio Track…";
-
-      player.audio.src = mp3Url;
-      player.audio.ontimeupdate = () => {
-        if (token !== player.cancelToken) return;
-        const cur = player.audio.currentTime || 0;
-        const dur = player.audio.duration || 0;
-        $("storyTimeCur").textContent = fmtTime(cur);
-        if (dur > 0) {
-          $("storyTimeDur").textContent = fmtTime(dur);
-          $("storyProgressFill").style.width = `${Math.min(100, (cur / dur) * 100)}%`;
-        }
-      };
-      player.audio.onended = () => {
-        if (token !== player.cancelToken) return;
-        if (state.mode === "full") {
-          runAffirmationPhase(token);
-        } else {
-          markStoryComplete(story.id);
-          showToast("Story complete! Sweet dreams.");
-          closePlayer();
-        }
-      };
-      player.audio.onerror = () => {
-        if (token !== player.cancelToken) return;
-        $("stageStoryVoiceBadge").textContent = `audio/${story.id}.mp3 not uploaded yet`;
-        $("playPauseStoryBtn").textContent = "▶ Retry";
-        showToast(`Upload audio/${story.id}.mp3 to hear studio narration.`);
-      };
-      try {
-        await player.audio.play();
-      } catch {
-        player.paused = true;
-        $("playPauseStoryBtn").textContent = "▶ Play Story";
-      }
-    }
-
-    async function runAffirmationPhase(token) {
-      if (token !== player.cancelToken) return;
-      clearPhaseTimers();
-      stopCurrentAudio();
-      player.phase = "affirm";
-      player.paused = false;
-      setPhasePills("affirm");
-      $("pauseAffirmBtn").textContent = "⏸ Pause";
-
-      const profile = getActiveProfile();
-      const texts = getRitualTexts(profile);
-      const five = pickFiveAffirmations(profile);
-      player.tonightAffirms = five;
-      player.currentAffIdx = 0;
-
-      $("affSubtitle").textContent = `5 gentle thoughts for ${profile.name} tonight`;
-      $("affTextDisplay").textContent = `Close your eyes softly, ${profile.name}…`;
-      const dots = Array.from($("affDots").children);
-      dots.forEach(d => d.classList.remove("active", "done"));
-      updateMediaSession(`5 Affirmations • ${profile.name}`, "Phase 3 of 4");
-
-      // Intro clip
-      const introSrc = await resolveRitualClipSrc("aff_intro.mp3", texts.affIntro, profile);
-      if (token !== player.cancelToken) return;
-      $("affVoiceBadge").textContent = introSrc ? introSrc.label : "Quiet Reading Mode";
-      if (introSrc) {
-        await playUrlAndWait(introSrc, token);
-      }
-      if (!(await sleepPausable(1400, token))) return;
-
-      // 5 random affirmations with calm 2.2s pauses between each
-      for (let i = 0; i < five.length; i++) {
-        if (token !== player.cancelToken) return;
-        player.currentAffIdx = i;
-        dots.forEach((d, idx) => {
-          d.classList.toggle("done", idx < i);
-          d.classList.toggle("active", idx === i);
-        });
-        const item = five[i];
-        $("affTextDisplay").textContent = item.text;
-
-        const clipSrc = await resolveRitualClipSrc(`aff_${item.id}.mp3`, item.text, profile);
-        if (token !== player.cancelToken) return;
-        if (clipSrc) {
-          $("affVoiceBadge").textContent = clipSrc.label;
-          await playUrlAndWait(clipSrc, token);
-        } else {
-          // If audio not yet uploaded, give gentle reading pause
-          await sleepPausable(4500, token);
-        }
-        if (!(await sleepPausable(2200, token))) return;
-      }
-
-      dots.forEach(d => { d.classList.remove("active"); d.classList.add("done"); });
-      await runGoodnightPhase(token);
-    }
-
-    async function runGoodnightPhase(token) {
-      if (token !== player.cancelToken) return;
-      clearPhaseTimers();
-      stopCurrentAudio();
-      player.phase = "goodnight";
-      player.paused = false;
-      setPhasePills("goodnight");
-
-      const profile = getActiveProfile();
-      const texts = getRitualTexts(profile);
-      $("goodnightHeading").textContent = `Goodnight, ${profile.name}`;
-      $("goodnightSub").textContent = "Tomorrow will bring bright new moments. Rest deeply and have the gentlest dreams.";
-      $("sleepNameText").textContent = `Goodnight, ${profile.name}`;
-      updateMediaSession(`Goodnight, ${profile.name}`, "Phase 4 of 4");
-
-      markStoryComplete(player.story.id);
-
-      const gnSrc = await resolveRitualClipSrc("goodnight.mp3", texts.goodnight, profile);
-      if (token !== player.cancelToken) return;
-      $("goodnightVoiceBadge").textContent = gnSrc ? gnSrc.label : "Sweet Dreams";
-      if (gnSrc) {
-        await playUrlAndWait(gnSrc, token);
-      } else {
-        await sleepPausable(5000, token);
-      }
-
-      if (token !== player.cancelToken) return;
-      player.phase = "sleep";
-      releaseWakeLock();
-      if (state.settings.autoDim) {
+      enterQuietSleep(note = "Pure silence • Sweet dreams", startSleepMusic = false) {
+        player.cancelToken++;
+        this.clearTimers();
+        this.stopAudio();
+        SleepLullabyEngine.stop(true);
+        player.phase = "sleep";
+        player.paused = false;
+        this.setPhasePills(startSleepMusic ? "music" : "goodnight");
+        $("sleepCountdownPill").classList.add("hidden");
+        const profile = ProfileManager.getActive();
+        $("sleepNameText").textContent = profile ? `Goodnight, ${profile.name}` : "Goodnight";
+        $("sleepQuietNote").textContent = note;
         $("goodnightActiveView").classList.add("hidden");
         $("sleepQuietView").classList.add("active");
-      }
-    }
 
-    function markStoryComplete(storyId) {
-      const profile = getActiveProfile();
-      if (!profile) return;
-      if (!profile.litStars.includes(storyId)) {
-        profile.litStars.push(storyId);
-      }
-      const stories = MOONBEAM_DATA.stories || [];
-      const curIdx = stories.findIndex(s => s.id === storyId);
-      if (curIdx >= 0) {
-        profile.nextIndex = (curIdx + 1) % stories.length;
-      }
-      saveState();
-      renderAll();
-    }
+        if (startSleepMusic) {
+          this.setScreenDim(0.56);
+          $("playerUtilityDock").classList.remove("hidden");
+          SleepLullabyEngine.start(SleepLullabyEngine.DURATION_SEC, false);
+        } else {
+          this.releaseWakeLock();
+          this.updateJourney(100, "Quiet Rest");
+          $("playerUtilityDock").classList.add("hidden");
+          SleepLullabyEngine.updateUI();
+          this.setScreenDim(0.74);
+        }
+      },
 
-    // ---------- Rendering ----------
+      // ---- Smooth Stage Fade Transition ----
+      async fadeTransition(token, fn) {
+        const stage = $("playerStage");
+        if (stage) stage.classList.add("fading");
+        await new Promise(r => setTimeout(r, 380));
+        if (token !== player.cancelToken) {
+          if (stage) stage.classList.remove("fading");
+          return;
+        }
+        fn();
+        requestAnimationFrame(() => {
+          if (stage) stage.classList.remove("fading");
+        });
+      },
+
+      // ---- Read-Along Paragraph Highlighting ----
+      renderReadAlong(story) {
+        const box = $("readAlongBox");
+        player.paraWindows = StoryEngine.buildParagraphWindows(story);
+        player.activeParaIdx = -1;
+        const parasHtml = story.paragraphs
+          .map((p, idx) => `<p class="ra-para" data-pidx="${idx}">${p}</p>`)
+          .join("");
+        const moralHtml = story.moral
+          ? `<div class="ra-moral" data-pidx="${story.paragraphs.length}">✨ ${story.moral}</div>`
+          : "";
+        box.innerHTML = parasHtml + moralHtml;
+
+        // Allow tapping any paragraph to seek directly to it
+        box.querySelectorAll("[data-pidx]").forEach(el => {
+          el.onclick = () => {
+            if (!player.audio.duration || player.readOnlyMode) return;
+            const idx = Number(el.dataset.pidx);
+            const win = player.paraWindows[idx];
+            if (win) {
+              player.audio.currentTime = win.start * player.audio.duration;
+              this.syncReadAlongHighlight(player.audio.currentTime, player.audio.duration, true);
+            }
+          };
+        });
+      },
+
+      syncReadAlongHighlight(cur, dur, forceScroll = false) {
+        if (!dur || dur <= 0 || !player.paraWindows.length) return;
+        const ratio = Math.max(0, Math.min(0.999, cur / dur));
+        let activeIdx = -1;
+        for (let i = 0; i < player.paraWindows.length; i++) {
+          if (ratio >= player.paraWindows[i].start && ratio <= player.paraWindows[i].end) {
+            activeIdx = i;
+            break;
+          }
+        }
+        if (activeIdx === -1 && ratio >= player.paraWindows[player.paraWindows.length - 1].start) {
+          activeIdx = player.paraWindows.length - 1;
+        }
+        if (activeIdx === player.activeParaIdx && !forceScroll) return;
+        player.activeParaIdx = activeIdx;
+
+        const box = $("readAlongBox");
+        const nodes = box.querySelectorAll("[data-pidx]");
+        nodes.forEach(node => {
+          const idx = Number(node.dataset.pidx);
+          node.classList.toggle("para-active", idx === activeIdx);
+          node.classList.toggle("para-past", activeIdx >= 0 && idx < activeIdx);
+        });
+
+        if (activeIdx >= 0 && !box.classList.contains("hidden")) {
+          if (forceScroll || Date.now() > player.userScrollUntil) {
+            const target = box.querySelector(`[data-pidx="${activeIdx}"]`);
+            if (target) {
+              const offsetTop = target.offsetTop - box.offsetTop - (box.clientHeight * 0.34);
+              box.scrollTo({ top: Math.max(0, offsetTop), behavior: "smooth" });
+            }
+          }
+        }
+      },
+
+      // ---- Core Playback Helpers ----
+      clearAudioUrl() {
+        if (player.activeObjectUrl) {
+          URL.revokeObjectURL(player.activeObjectUrl);
+          player.activeObjectUrl = null;
+        }
+      },
+
+      stopAudio() {
+        player.audio.onended = null;
+        player.audio.onerror = null;
+        player.audio.ontimeupdate = null;
+        player.audio.pause();
+        player.audio.removeAttribute("src");
+        player.audio.load();
+        this.clearAudioUrl();
+      },
+
+      clearTimers() {
+        clearInterval(player.breatheTimerId);
+        clearTimeout(player.pauseTimeoutId);
+        clearInterval(player.fadeIntervalId);
+        player.breatheTimerId = null;
+        player.pauseTimeoutId = null;
+        player.fadeIntervalId = null;
+      },
+
+      async requestWakeLock() {
+        try { if ("wakeLock" in navigator) player.wakeLock = await navigator.wakeLock.request("screen"); } catch {}
+      },
+
+      releaseWakeLock() {
+        try { if (player.wakeLock) { player.wakeLock.release(); player.wakeLock = null; } } catch {}
+      },
+
+      updateMediaSession(title, phaseLabel) {
+        if (!("mediaSession" in navigator)) return;
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title, artist: "Moonbeam Tales Studio", album: phaseLabel
+          });
+        } catch {}
+      },
+
+      playUrlAndWait(srcObj, token) {
+        return new Promise((resolve) => {
+          if (!srcObj || token !== player.cancelToken) { resolve(false); return; }
+          this.stopAudio();
+          this.applyVolumeUI();
+          if (srcObj.isObjectUrl) player.activeObjectUrl = srcObj.src;
+          player.audio.src = srcObj.src;
+          player.audio.onended = () => resolve(true);
+          player.audio.onerror = () => resolve(false);
+          const p = player.audio.play();
+          if (p && p.catch) p.catch(() => resolve(false));
+        });
+      },
+
+      sleepPausable(ms, token) {
+        return new Promise((resolve) => {
+          let remaining = ms;
+          let last = Date.now();
+          const tick = () => {
+            if (token !== player.cancelToken) { resolve(false); return; }
+            const now = Date.now();
+            if (!player.paused) remaining -= (now - last);
+            last = now;
+            if (remaining <= 0) { resolve(true); return; }
+            player.pauseTimeoutId = setTimeout(tick, 120);
+          };
+          player.pauseTimeoutId = setTimeout(tick, 120);
+        });
+      },
+
+      setPhasePills(activePhase) {
+        const order = ["breathe", "story", "affirm", "goodnight", "music"];
+        const map = { breathe: "pillBreathe", story: "pillStory", affirm: "pillAffirm", goodnight: "pillNight", music: "pillMusic" };
+        const profile = ProfileManager.getActive();
+        const isStoryOnly = profile && profile.mode === "story";
+        $("pillBreathe").classList.toggle("hidden", isStoryOnly);
+        $("pillAffirm").classList.toggle("hidden", isStoryOnly);
+        $("pillNight").classList.toggle("hidden", isStoryOnly);
+        $("pillMusic").classList.toggle("hidden", isStoryOnly || !state.settings.sleepMusic);
+
+        const activeIdx = order.indexOf(activePhase);
+        order.forEach((ph, i) => {
+          const el = $(map[ph]);
+          el.classList.remove("active", "done");
+          if (ph === activePhase) el.classList.add("active");
+          else if (activeIdx === -1 || i < activeIdx) el.classList.add("done");
+        });
+        $("stageBreathe").classList.toggle("hidden", activePhase !== "breathe");
+        $("stageStory").classList.toggle("hidden", activePhase !== "story");
+        $("stageAffirm").classList.toggle("hidden", activePhase !== "affirm");
+        $("stageGoodnight").classList.toggle("hidden", activePhase !== "goodnight" && activePhase !== "sleep" && activePhase !== "music");
+      },
+
+      // ---- Accidental Exit Guard ----
+      requestClose() {
+        if (!player.active) return;
+        // Allow instant exit if already finished / in Quiet Rest or if audio isn't playing and paused
+        if (player.phase === "sleep") {
+          this.forceClose();
+          return;
+        }
+        $("exitGuardModal").classList.add("open");
+      },
+
+      forceClose() {
+        $("exitGuardModal").classList.remove("open");
+        player.cancelToken++;
+        player.active = false;
+        player.paused = false;
+        player.phase = null;
+        player.readOnlyMode = false;
+        this.clearTimers();
+        this.setSleepTimer(0);
+        this.stopAudio();
+        SleepLullabyEngine.stop(true);
+        this.releaseWakeLock();
+        clearTimeout(player.wakeDimTimerId);
+        this.setScreenDim(0);
+        $("playerOverlay").classList.remove("open");
+        if (player.historyPushed) {
+          player.historyPushed = false;
+          try { if (history.state && history.state.moonbeamPlayer) history.back(); } catch {}
+        }
+        renderAll();
+      },
+
+      // ---- Session Lifecycle ----
+      async start(storyId) {
+        const profile = ProfileManager.getActive();
+        if (!profile) { openChildModal(true); return; }
+        const story = StoryEngine.getById(storyId);
+        if (!story) { showToast("Please pick a story to begin."); return; }
+
+        player.cancelToken++;
+        const token = player.cancelToken;
+        player.active = true;
+        player.paused = false;
+        player.story = story;
+        player.readOnlyMode = false;
+        profile.selectedStoryId = story.id;
+        StorageManager.save();
+
+        this.clearTimers();
+        this.stopAudio();
+        SleepLullabyEngine.stop(true);
+        this.applyVolumeUI();
+        this.setScreenDim(0);
+
+        $("playerOverlay").classList.add("open");
+        $("playerUtilityDock").classList.remove("hidden");
+        $("goodnightActiveView").classList.remove("hidden");
+        $("sleepQuietView").classList.remove("active");
+        this.requestWakeLock();
+
+        // Push state to intercept accidental Android/browser back-swipe during playback
+        if (!player.historyPushed) {
+          try {
+            history.pushState({ moonbeamPlayer: true }, "");
+            player.historyPushed = true;
+          } catch {}
+        }
+
+        if (profile.mode === "full") {
+          await this.runBreathe(token);
+        } else {
+          await this.runStory(token);
+        }
+      },
+
+      async replayCurrentStory() {
+        if (!player.story) return;
+        SleepLullabyEngine.stop(true);
+        player.cancelToken++;
+        const token = player.cancelToken;
+        $("goodnightActiveView").classList.remove("hidden");
+        $("sleepQuietView").classList.remove("active");
+        $("playerUtilityDock").classList.remove("hidden");
+        this.setScreenDim(0);
+        this.requestWakeLock();
+        showToast("Replaying story from the beginning.");
+        await this.runStory(token);
+      },
+
+      async runBreathe(token) {
+        if (token !== player.cancelToken) return;
+        player.phase = "breathe";
+        player.paused = false;
+        player.breatheTotal = MOONBEAM_DATA.breatheSeconds || 45;
+        player.breatheLeft = player.breatheTotal;
+        this.setPhasePills("breathe");
+        this.setScreenDim(0);
+        this.updateJourney(2, "Phase 1 • Breathe Deeply");
+        $("pauseBreatheBtn").textContent = "⏸ Pause";
+        $("breathTimer").textContent = fmtTime(player.breatheLeft);
+
+        const profile = ProfileManager.getActive();
+        const texts = ProfileManager.getRitualTexts(profile);
+        this.updateMediaSession(`Breathe Deeply • ${profile.name}`, "Phase 1 of 4");
+
+        const moonStage = $("breathMoonStage");
+        const cue = $("breathCue");
+        const subCue = $("breathSubCue");
+        let cycleSec = 0;
+        const updateVisual = () => {
+          const cycleNum = Math.min(4, Math.floor(cycleSec / 11) + 1);
+          const t = cycleSec % 11;
+          moonStage.classList.remove("inhale", "hold", "exhale");
+          if (t < 4) {
+            moonStage.classList.add("inhale");
+            cue.textContent = "Breathe in softly…";
+            subCue.textContent = `Breath ${cycleNum} of 4 • Watch the moon grow`;
+          } else if (t < 6) {
+            moonStage.classList.add("hold");
+            cue.textContent = "Hold gently…";
+            subCue.textContent = `Breath ${cycleNum} of 4 • Rest in the golden glow`;
+          } else {
+            moonStage.classList.add("exhale");
+            cue.textContent = "Breathe out slowly…";
+            subCue.textContent = `Breath ${cycleNum} of 4 • Let your shoulders soften`;
+          }
+        };
+        // Trigger smooth inhale transition on next frame
+        requestAnimationFrame(() => updateVisual());
+
+        $("breathVoiceBadge").textContent = "✨ Getting warm voice ready…";
+        const srcObj = await AudioEngine.resolveRitualClip("breathe_intro.mp3", texts.breathe, profile);
+        if (token !== player.cancelToken) return;
+        $("breathVoiceBadge").textContent = srcObj ? srcObj.label : "🌙 Quiet Visual Breathing";
+        if (srcObj) this.playUrlAndWait(srcObj, token);
+
+        player.breatheTimerId = setInterval(() => {
+          if (token !== player.cancelToken) { this.clearTimers(); return; }
+          if (player.paused) return;
+          player.breatheLeft--;
+          cycleSec++;
+          $("breathTimer").textContent = fmtTime(Math.max(0, player.breatheLeft));
+          const breatheProg = (player.breatheTotal - Math.max(0, player.breatheLeft)) / player.breatheTotal;
+          this.updateJourney(2 + breatheProg * 10, "Phase 1 • Breathe Deeply");
+          updateVisual();
+          if (player.breatheLeft <= 0) {
+            this.clearTimers();
+            this.fadeTransition(token, () => this.runStory(token));
+          }
+        }, 1000);
+      },
+
+      showStoryFallback(title, msg) {
+        $("storyFallbackTitle").textContent = title;
+        $("storyFallbackMsg").textContent = msg;
+        $("storyAudioFallbackCard").classList.remove("hidden");
+        $("stageStoryVoiceBadge").className = "badge warn";
+        $("stageStoryVoiceBadge").textContent = "Quiet Read-Along Available";
+      },
+
+      enterReadAlongFallback() {
+        const profile = ProfileManager.getActive();
+        player.readOnlyMode = true;
+        this.stopAudio();
+        $("storyAudioFallbackCard").classList.add("hidden");
+        $("storyProgressWrap").classList.add("hidden");
+        $("storyAudioControls").classList.add("hidden");
+        $("readAlongBox").classList.remove("hidden");
+        $("stageStoryVoiceBadge").className = "badge soft";
+        $("stageStoryVoiceBadge").textContent = "📖 Quiet Read-Along Mode";
+        $("finishReadAlongBtn").classList.toggle("hidden", profile && profile.mode === "full");
+      },
+
+      async runStory(token) {
+        if (token !== player.cancelToken) return;
+        this.clearTimers();
+        this.stopAudio();
+        this.applyVolumeUI();
+        player.phase = "story";
+        player.paused = false;
+        player.readOnlyMode = false;
+        this.setPhasePills("story");
+        this.setScreenDim(0);
+
+        const profile = ProfileManager.getActive();
+        const isFull = profile.mode === "full";
+        const story = player.story;
+        const mp3Url = `./audio/${story.id}.mp3`;
+
+        this.updateJourney(isFull ? 12 : 0, isFull ? "Phase 2 • Tonight's Story" : "Tonight's Story");
+
+        $("stageStoryConstellation").textContent = `${story.constellation.toUpperCase()} • STORY ${story.id}`;
+        $("stageStoryTitle").textContent = story.title;
+        $("storyAudioFallbackCard").classList.add("hidden");
+        $("storyProgressWrap").classList.remove("hidden");
+        $("storyAudioControls").classList.remove("hidden");
+        $("finishReadAlongBtn").classList.add("hidden");
+        $("playPauseStoryBtn").textContent = "⏸ Pause";
+        $("storyProgressFill").style.width = "0%";
+        $("storyTimeCur").textContent = "0:00";
+        $("storyTimeDur").textContent = `~${StoryEngine.estimateMinutes(story)}m`;
+        $("skipToAffirmBtn").classList.toggle("hidden", !isFull);
+
+        this.renderReadAlong(story);
+        $("readAlongBox").classList.toggle("hidden", !profile.readAlong);
+
+        this.updateMediaSession(story.title, "Moonbeam Tales Story");
+
+        $("stageStoryVoiceBadge").className = "badge soft";
+        $("stageStoryVoiceBadge").textContent = "✨ Preparing studio voice…";
+        const check = await AudioEngine.validateUrl(mp3Url);
+        if (token !== player.cancelToken) return;
+
+        if (!check.ok) {
+          const isOff = !navigator.onLine;
+          this.showStoryFallback(
+            isOff ? "You're offline and this story isn't downloaded yet" : "Story narration is resting right now",
+            isOff
+              ? "You can read tonight's story peacefully together right now, or download the offline audio pack in Parent Corner once back on Wi-Fi."
+              : "We couldn't reach this story's audio file. Tap Try Audio Again, or enjoy reading tonight's story together calmly."
+          );
+          $("playPauseStoryBtn").textContent = "🔄 Retry Audio";
+          $("readAlongBox").classList.remove("hidden");
+          return;
+        }
+
+        $("stageStoryVoiceBadge").className = "badge ok";
+        $("stageStoryVoiceBadge").textContent = check.source === "offline"
+          ? "✓ Offline Studio Narration"
+          : "✓ Studio Indian English Narration";
+
+        player.audio.src = mp3Url;
+        player.audio.ontimeupdate = () => {
+          if (token !== player.cancelToken) return;
+          const cur = player.audio.currentTime || 0;
+          const dur = player.audio.duration || 0;
+          $("storyTimeCur").textContent = fmtTime(cur);
+          if (dur > 0) {
+            const ratio = Math.min(1, cur / dur);
+            $("storyTimeDur").textContent = fmtTime(dur);
+            $("storyProgressFill").style.width = `${ratio * 100}%`;
+
+            // Update overall bedtime journey progress
+            const jPct = isFull ? (12 + ratio * 66) : (ratio * 100);
+            this.updateJourney(jPct, isFull ? "Phase 2 • Tonight's Story" : "Tonight's Story");
+
+            // Sync paragraph highlight during Read-Along
+            this.syncReadAlongHighlight(cur, dur);
+
+            // Gentle gradual dimming during final 20% of the story
+            if (ratio > 0.8) {
+              const tail = (ratio - 0.8) / 0.2;
+              this.setScreenDim(tail * 0.22);
+            } else if (player.targetDim > 0) {
+              this.setScreenDim(0);
+            }
+          }
+        };
+        player.audio.onended = () => {
+          if (token !== player.cancelToken) return;
+          if (isFull) {
+            this.fadeTransition(token, () => this.runAffirmations(token));
+          } else {
+            ProfileManager.markStoryComplete(story.id);
+            this.enterQuietSleep("Story complete • Sweet dreams");
+          }
+        };
+        player.audio.onerror = () => {
+          if (token !== player.cancelToken) return;
+          this.showStoryFallback(
+            "Playback paused unexpectedly",
+            "The audio stream was interrupted. Tap Try Audio Again or continue in Quiet Read-Along Mode."
+          );
+          $("playPauseStoryBtn").textContent = "🔄 Retry Audio";
+        };
+
+        try {
+          await player.audio.play();
+        } catch {
+          player.paused = true;
+          $("playPauseStoryBtn").textContent = "▶ Play Story";
+          showToast("Tap Play Story to begin audio.");
+        }
+      },
+
+      async runAffirmations(token) {
+        if (token !== player.cancelToken) return;
+        this.clearTimers();
+        this.stopAudio();
+        this.applyVolumeUI();
+        player.phase = "affirm";
+        player.paused = false;
+        this.setPhasePills("affirm");
+        this.updateJourney(78, "Phase 3 • 5 Daily Affirmations");
+        this.setScreenDim(0.26);
+        $("pauseAffirmBtn").textContent = "⏸ Pause";
+
+        const profile = ProfileManager.getActive();
+        const texts = ProfileManager.getRitualTexts(profile);
+        const five = ProfileManager.pickFiveAffirmations(profile);
+        player.tonightAffirms = five;
+        player.currentAffIdx = 0;
+
+        $("affSubtitle").textContent = `5 gentle thoughts for ${profile.name} tonight`;
+        $("affTextDisplay").textContent = `Close your eyes softly, ${profile.name}…`;
+        const dots = Array.from($("affDots").children);
+        dots.forEach(d => d.classList.remove("active", "done"));
+        this.updateMediaSession(`5 Affirmations • ${profile.name}`, "Phase 3 of 4");
+
+        const introSrc = await AudioEngine.resolveRitualClip("aff_intro.mp3", texts.affIntro, profile);
+        if (token !== player.cancelToken) return;
+        $("affVoiceBadge").textContent = introSrc ? introSrc.label : "📖 Quiet Affirmations";
+        if (introSrc) await this.playUrlAndWait(introSrc, token);
+        if (!(await this.sleepPausable(1400, token))) return;
+
+        for (let i = 0; i < five.length; i++) {
+          if (token !== player.cancelToken) return;
+          player.currentAffIdx = i;
+          dots.forEach((d, idx) => {
+            d.classList.toggle("done", idx < i);
+            d.classList.toggle("active", idx === i);
+          });
+          const item = five[i];
+          $("affTextDisplay").textContent = item.text;
+          this.updateJourney(80 + (i + 1) * 2.6, `Phase 3 • Affirmation ${i + 1} of 5`);
+          this.setScreenDim(0.28 + i * 0.035);
+
+          const clipSrc = await AudioEngine.resolveRitualClip(`aff_${item.id}.mp3`, item.text, profile);
+          if (token !== player.cancelToken) return;
+          if (clipSrc) {
+            $("affVoiceBadge").textContent = clipSrc.label;
+            await this.playUrlAndWait(clipSrc, token);
+          } else {
+            await this.sleepPausable(4500, token);
+          }
+          if (!(await this.sleepPausable(2200, token))) return;
+        }
+
+        dots.forEach(d => { d.classList.remove("active"); d.classList.add("done"); });
+        await this.fadeTransition(token, () => this.runGoodnight(token));
+      },
+
+      async runGoodnight(token) {
+        if (token !== player.cancelToken) return;
+        this.clearTimers();
+        this.stopAudio();
+        this.applyVolumeUI();
+        player.phase = "goodnight";
+        player.paused = false;
+        this.setPhasePills("goodnight");
+        this.updateJourney(95, "Phase 4 • Goodnight");
+        this.setScreenDim(0.5);
+
+        const profile = ProfileManager.getActive();
+        const texts = ProfileManager.getRitualTexts(profile);
+        $("goodnightHeading").textContent = `Goodnight, ${profile.name}`;
+        $("goodnightSub").textContent = "Tomorrow will bring bright new moments. Rest deeply and have the gentlest dreams.";
+        $("sleepNameText").textContent = `Goodnight, ${profile.name}`;
+        this.updateMediaSession(`Goodnight, ${profile.name}`, "Phase 4 of 4");
+
+        ProfileManager.markStoryComplete(player.story.id);
+
+        const gnSrc = await AudioEngine.resolveRitualClip("goodnight.mp3", texts.goodnight, profile);
+        if (token !== player.cancelToken) return;
+        $("goodnightVoiceBadge").textContent = gnSrc ? gnSrc.label : "🌙 Sweet Dreams";
+        if (gnSrc) {
+          await this.playUrlAndWait(gnSrc, token);
+        } else {
+          await this.sleepPausable(4500, token);
+        }
+
+        if (token !== player.cancelToken) return;
+        if (state.settings.sleepMusic) {
+          this.enterQuietSleep("Resting peacefully with calm bedtime music", true);
+        } else {
+          this.enterQuietSleep("Pure silence • Sweet dreams", false);
+        }
+      }
+    };
+
+    // =========================================================================
+    // 8. UI RENDERER
+    // =========================================================================
     function renderAll() {
-      const profile = getActiveProfile();
-      const stories = MOONBEAM_DATA.stories || [];
+      const profile = ProfileManager.getActive();
+      const stories = StoryEngine.getAll();
+      const isOnline = navigator.onLine;
+      state.hosted.online = isOnline;
 
-      // Child pill
+      const banner = $("offlineBanner");
+      if (!isOnline) {
+        const cachedCnt = state.hosted.cachedStories.size;
+        $("offlineBannerText").textContent = cachedCnt > 0
+          ? `🌙 Offline Mode — ${cachedCnt} studio stories cached, plus all ${stories.length} stories ready in Read-Along.`
+          : `🌙 Offline Mode — all ${stories.length} stories are ready in Quiet Read-Along Mode.`;
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+
       if (profile) {
         const icon = profile.gender === "girl" ? "👧" : "👦";
         $("childPillText").textContent = `${icon} ${profile.name}`;
       } else {
-        $("childPillText").textContent = "Add Child";
+        $("childPillText").textContent = "Choose Child";
       }
 
-      // Select tonight's story
-      if (!state.selectedStoryId && stories.length) {
+      const activeMode = profile ? profile.mode : "full";
+      const activeConstellation = profile ? profile.selectedConstellation : "all";
+      let activeStoryId = profile ? profile.selectedStoryId : (stories[0] ? stories[0].id : null);
+      if (!activeStoryId && stories.length) {
         const idx = profile ? Math.min(profile.nextIndex || 0, stories.length - 1) : 0;
-        state.selectedStoryId = stories[idx].id;
+        activeStoryId = stories[idx].id;
+        if (profile) profile.selectedStoryId = activeStoryId;
       }
-      const tonight = stories.find(s => s.id === state.selectedStoryId) || stories[0];
+      const tonight = StoryEngine.getById(activeStoryId);
 
-      // Studio readiness badge
       const badge = $("studioStatusBadge");
-      const rTier = getRitualTierForProfile(profile);
+      const rTier = AudioEngine.getRitualTierForProfile(profile);
+      const tonightHasAudio = tonight && state.hosted.stories.has(tonight.id);
+      const tonightCached = tonight && state.hosted.cachedStories.has(tonight.id);
+
       if (!state.hosted.scanned) {
-        badge.className = "badge";
-        badge.textContent = "Checking studio audio…";
-      } else if (tonight && state.hosted.stories.has(tonight.id) && rTier.ok) {
+        badge.className = "badge soft";
+        badge.textContent = "✨ Warming up voice…";
+      } else if (tonightCached && rTier.ok) {
+        badge.className = "badge ok";
+        badge.textContent = `✓ Offline Ready • ${rTier.label}`;
+      } else if (tonightHasAudio && rTier.ok) {
         badge.className = "badge ok";
         badge.textContent = `✓ ${rTier.label}`;
-      } else if (state.hosted.stories.size > 0) {
-        badge.className = "badge warn";
-        badge.textContent = `${state.hosted.stories.size}/${stories.length} Stories • ${rTier.label}`;
+      } else if (tonightHasAudio) {
+        badge.className = "badge ok";
+        badge.textContent = "✓ Studio Story Ready";
       } else {
-        badge.className = "badge warn";
-        badge.textContent = "Generate & upload ./audio/";
+        badge.className = "badge soft";
+        badge.textContent = "📖 Quiet Read-Along Ready";
       }
 
       if (tonight) {
         $("tonightEyebrow").textContent = `STORY ${tonight.id} • ${tonight.constellation.toUpperCase()}`;
         $("tonightTitle").textContent = tonight.title;
-        const estMin = estimateStoryMinutes(tonight);
-        const readyTag = state.hosted.stories.has(tonight.id) ? "🎙 Studio Ready" : "⏳ Audio Pending";
+        const estMin = StoryEngine.estimateMinutes(tonight);
+        let audioTag = "📖 Read-Along";
+        if (tonightCached) audioTag = "📥 Offline Audio";
+        else if (tonightHasAudio) audioTag = "🎙 Studio Audio";
         $("tonightMeta").innerHTML = `
           <span>⏱ ~${estMin} min</span>
           <span>🌙 ${tonight.mood}</span>
           <span>🧒 Ages ${tonight.ageTier || "7-10"}</span>
-          <span>${readyTag}</span>
+          <span>${audioTag}</span>
         `;
       }
 
-      $("modeFullBtn").classList.toggle("active", state.mode === "full");
-      $("modeStoryBtn").classList.toggle("active", state.mode === "story");
-      $("startTonightBtn").textContent = state.mode === "full"
-        ? `▶ Start Bedtime for ${profile ? profile.name : "Tonight"}`
+      $("modeFullBtn").classList.toggle("active", activeMode === "full");
+      $("modeStoryBtn").classList.toggle("active", activeMode === "story");
+      $("startTonightBtn").textContent = activeMode === "full"
+        ? `▶ Start Bedtime${profile ? " for " + profile.name : ""}`
         : "▶ Play Tonight's Story";
 
-      // Library count & stars
-      $("libraryCountLabel").textContent = `${stories.length} of ${MOONBEAM_DATA.targetTotalStories || 25}`;
+      $("libraryCountLabel").textContent = `${stories.length}`;
       const litCount = profile ? profile.litStars.length : 0;
       $("starsProgressLabel").textContent = `⭐ ${litCount} / ${stories.length} lit`;
 
-      // Constellations tabs
-      const consts = MOONBEAM_DATA.constellations || [];
+      const consts = StoryEngine.getConstellations();
       const tabsEl = $("constellationTabs");
-      tabsEl.innerHTML = `<button class="c-tab ${state.selectedConstellation === "all" ? "active" : ""}" data-cid="all">All (${stories.length})</button>` +
+      tabsEl.innerHTML = `<button class="c-tab ${activeConstellation === "all" ? "active" : ""}" data-cid="all">All (${stories.length})</button>` +
         consts.map(c => {
           const cnt = stories.filter(s => s.constellationId === c.id).length;
           if (!cnt) return "";
-          return `<button class="c-tab ${String(state.selectedConstellation) === String(c.id) ? "active" : ""}" data-cid="${c.id}">${c.icon} ${c.name} (${cnt})</button>`;
+          return `<button class="c-tab ${String(activeConstellation) === String(c.id) ? "active" : ""}" data-cid="${c.id}">${c.icon} ${c.name} (${cnt})</button>`;
         }).join("");
       tabsEl.querySelectorAll(".c-tab").forEach(btn => {
-        btn.onclick = () => { state.selectedConstellation = btn.dataset.cid; renderAll(); };
+        btn.onclick = () => {
+          if (profile) { profile.selectedConstellation = btn.dataset.cid; StorageManager.save(); }
+          renderAll();
+        };
       });
 
-      // Story list
-      const filtered = state.selectedConstellation === "all"
+      const filtered = activeConstellation === "all"
         ? stories
-        : stories.filter(s => String(s.constellationId) === String(state.selectedConstellation));
+        : stories.filter(s => String(s.constellationId) === String(activeConstellation));
       const litSet = new Set(profile ? profile.litStars : []);
       const listEl = $("storyList");
       listEl.innerHTML = filtered.map(s => {
         const isSel = tonight && s.id === tonight.id;
         const isLit = litSet.has(s.id);
+        const isCached = state.hosted.cachedStories.has(s.id);
         const hasAudio = state.hosted.stories.has(s.id);
+        const tag = isCached ? "📥 Offline" : (hasAudio ? "🎙 Studio" : "📖 Read-Along");
         return `
-          <div class="story-item ${isSel ? "selected" : ""}" data-sid="${s.id}">
+          <div class="story-item ${isSel ? "selected" : ""}" data-sid="${s.id}" role="button" tabindex="0">
             <div class="story-num">${s.id}</div>
             <div class="story-info">
               <div class="story-info-title">${s.title}</div>
               <div class="story-info-sub">
                 <span>${s.constellation}</span>
-                <span>~${estimateStoryMinutes(s)}m</span>
-                <span>${hasAudio ? "🎙 Studio" : "⏳ Pending"}</span>
+                <span>~${StoryEngine.estimateMinutes(s)}m</span>
+                <span>${tag}</span>
               </div>
             </div>
             <div class="star-flag ${isLit ? "lit" : ""}" title="${isLit ? "Completed" : "Not yet listened"}">⭐</div>
@@ -1659,52 +3074,64 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
         `;
       }).join("");
       listEl.querySelectorAll(".story-item").forEach(row => {
-        row.onclick = () => {
-          state.selectedStoryId = row.dataset.sid;
+        const pick = () => {
+          if (profile) { profile.selectedStoryId = row.dataset.sid; StorageManager.save(); }
           renderAll();
           window.scrollTo({ top: 0, behavior: "smooth" });
         };
+        row.onclick = pick;
+        row.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
       });
 
-      // Parent Corner stats
       $("statStories").textContent = `${state.hosted.stories.size} / ${stories.length}`;
-      const profNames = Object.values(state.hosted.profiles).map(p => p.name);
-      $("statProfiles").textContent = String(profNames.length);
+      $("statCached").textContent = `${state.hosted.cachedStories.size} / ${stories.length}`;
       $("statStars").textContent = String(litCount);
-      $("parentAudioDetails").textContent =
-        `Named Python packs: ${profNames.length ? profNames.join(", ") : "None detected yet"} • ` +
-        `Generic Boy: ${state.hosted.hasGenericBoy ? "Ready" : "Pending"} • ` +
-        `Generic Girl: ${state.hosted.hasGenericGirl ? "Ready" : "Pending"}`;
 
-      $("optReadAlong").checked = !!state.settings.readAlong;
+      const profNames = Object.values(state.hosted.profiles).map(p => p.name);
+      $("diagOnline").textContent = isOnline ? "Online" : "Offline";
+      $("diagSW").textContent = state.hosted.swStatus;
+      $("diagProfiles").textContent = profNames.length ? profNames.join(", ") : "None detected";
+      $("diagStorage").textContent = `v${SCHEMA_VERSION} (Safe Mirror)`;
+
+      $("parentAudioDetails").textContent =
+        `Generic Boy: ${state.hosted.hasGenericBoy ? "Ready" : "Not found"} • ` +
+        `Generic Girl: ${state.hosted.hasGenericGirl ? "Ready" : "Not found"} • ` +
+        `Cached clips on device: ${state.hosted.cachedTotalFiles}`;
+
+      $("optReadAlong").checked = !!(profile && profile.readAlong);
       $("optAutoDim").checked = !!state.settings.autoDim;
+      $("optSleepMusic").checked = !!state.settings.sleepMusic;
+      $("homeMusicStep").style.opacity = state.settings.sleepMusic ? "1" : "0.4";
       $("geminiKeyInput").value = state.settings.geminiKey || "";
 
       if (profile) {
         $("affPreviewChild").textContent = `${profile.name} (${profile.gender})`;
-        const texts = getRitualTexts(profile);
+        const texts = ProfileManager.getRitualTexts(profile);
         $("affPreviewList").innerHTML = texts.affirmations.map(a => `<li>${a.text}</li>`).join("");
       }
     }
 
-    // ---------- Child Profile Modal ----------
+    // =========================================================================
+    // 9. CHILD PROFILE MODAL & PARENT CORNER CONTROLS
+    // =========================================================================
     let modalGender = "boy";
+
     function updateProfilePreviewHint() {
       const rawName = $("childNameInput").value.trim();
       const hint = $("profileVoicePreviewHint");
       if (!rawName) { hint.textContent = ""; return; }
-      const slug = slugify(rawName);
+      const slug = ProfileManager.slugify(rawName);
       if (state.hosted.profiles[slug]) {
-        hint.textContent = `✓ Pre-built Python studio voice pack found for ${rawName}!`;
+        hint.textContent = `✓ Pre-built studio voice pack ready for ${rawName}!`;
       } else if ((state.settings.geminiKey || "").trim()) {
-        hint.textContent = `✨ Live Gemini studio voice will speak "${rawName}" (${modalGender}) and cache it on this device.`;
+        hint.textContent = `✨ Live studio voice will speak "${rawName}" (${modalGender}) and cache it on this device.`;
       } else {
-        hint.textContent = `🎙 Uses your pre-built Python ${modalGender === "girl" ? "Girl" : "Boy"} studio pack (or run --add-profile "${rawName}:${modalGender}" on your PC for exact-name offline pack).`;
+        hint.textContent = `🎙 Uses the studio ${modalGender === "girl" ? "Girl" : "Boy"} pack (or add "${rawName}:${modalGender}" with Python anytime).`;
       }
     }
 
     function openChildModal(isFirstRun = false) {
-      const prof = getActiveProfile();
+      const prof = ProfileManager.getActive();
       $("closeChildModalBtn").classList.toggle("hidden", isFirstRun && !prof);
       $("childNameInput").value = prof ? prof.name : "";
       modalGender = prof ? prof.gender : "boy";
@@ -1718,21 +3145,16 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
         list.innerHTML = state.profiles.map(p => {
           const active = prof && p.id === prof.id;
           return `<button type="button" class="profile-chip ${active ? "active" : ""}" data-pid="${p.id}">
-            ${p.gender === "girl" ? "👧" : "👦"} ${p.name}
+            ${p.gender === "girl" ? "👧" : "👦"} ${p.name} <span style="opacity:0.65; font-size:0.74rem;">⭐${p.litStars.length}</span>
           </button>`;
         }).join("");
         list.querySelectorAll(".profile-chip").forEach(btn => {
           btn.onclick = () => {
-            state.activeProfileId = btn.dataset.pid;
-            saveState();
-            const chosen = getActiveProfile();
-            if (chosen) {
-              const stories = MOONBEAM_DATA.stories || [];
-              if (stories.length) state.selectedStoryId = stories[Math.min(chosen.nextIndex || 0, stories.length - 1)].id;
-            }
+            const chosen = ProfileManager.switchTo(btn.dataset.pid);
             $("childModal").classList.remove("open");
-            scanHostedAudio(true);
-            showToast(`Switched to ${chosen.name}`);
+            renderAll();
+            AudioEngine.scan(true);
+            if (chosen) showToast(`Switched to ${chosen.name}'s bedtime profile`);
           };
         });
       } else {
@@ -1740,35 +3162,6 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
       }
       updateProfilePreviewHint();
       $("childModal").classList.add("open");
-    }
-
-    // ---------- Offline Caching & PWA Export ----------
-    async function cacheAllHostedAudio() {
-      if (!("caches" in window)) { showToast("Cache Storage not supported in this browser."); return; }
-      const urls = ["./", "./index.html", "./audio/audio-index.json"];
-      state.hosted.stories.forEach(id => urls.push(`./audio/${id}.mp3`));
-      const profile = getActiveProfile();
-      const ritualClips = ["breathe_intro.mp3", "aff_intro.mp3", "goodnight.mp3",
-        ...Array.from({ length: 20 }, (_, i) => `aff_${String(i + 1).padStart(2, "0")}.mp3`)];
-
-      if (profile && state.hosted.profiles[profile.slug]) {
-        ritualClips.forEach(c => urls.push(`./audio/profiles/${profile.slug}/${c}`));
-      }
-      if (state.hosted.hasGenericBoy) ritualClips.forEach(c => urls.push(`./audio/generic_boy/${c}`));
-      if (state.hosted.hasGenericGirl) ritualClips.forEach(c => urls.push(`./audio/generic_girl/${c}`));
-
-      const btn = $("cacheOfflineBtn");
-      btn.textContent = "Caching…";
-      let ok = 0;
-      const cache = await caches.open(CACHE_NAME);
-      for (const u of urls) {
-        try {
-          const r = await fetch(u);
-          if (r.ok) { await cache.put(u, r.clone()); ok++; }
-        } catch {}
-      }
-      btn.textContent = "📥 Cache Offline";
-      showToast(`Cached ${ok} files for offline Airplane Mode!`);
     }
 
     function downloadTextFile(filename, content, mime = "text/plain") {
@@ -1780,14 +3173,47 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
-    // ---------- Event Wiring ----------
     function wireEvents() {
-      $("modeFullBtn").onclick = () => { state.mode = "full"; saveState(); renderAll(); };
-      $("modeStoryBtn").onclick = () => { state.mode = "story"; saveState(); renderAll(); };
-      $("startTonightBtn").onclick = () => startSession(state.selectedStoryId);
+      window.addEventListener("online", () => {
+        showToast("Back online — refreshing studio audio status.");
+        AudioEngine.scan(true);
+      });
+      window.addEventListener("offline", () => {
+        renderAll();
+        showToast("Switched to Offline Mode — cached audio & Read-Along stay ready.");
+      });
+      window.addEventListener("popstate", () => {
+        if (player.active) {
+          player.historyPushed = false;
+          if (player.phase === "sleep") {
+            BedtimePlayer.forceClose();
+          } else {
+            // Re-push history entry so accidental swipe shows the exit guard cleanly
+            try { history.pushState({ moonbeamPlayer: true }, ""); player.historyPushed = true; } catch {}
+            BedtimePlayer.requestClose();
+          }
+        }
+      });
+
+      $("bannerRetryBtn").onclick = () => AudioEngine.scan(false);
+
+      $("modeFullBtn").onclick = () => {
+        const prof = ProfileManager.getActive();
+        if (prof) { prof.mode = "full"; StorageManager.save(); }
+        renderAll();
+      };
+      $("modeStoryBtn").onclick = () => {
+        const prof = ProfileManager.getActive();
+        if (prof) { prof.mode = "story"; StorageManager.save(); }
+        renderAll();
+      };
+      $("startTonightBtn").onclick = () => {
+        const prof = ProfileManager.getActive();
+        BedtimePlayer.start(prof ? prof.selectedStoryId : null);
+      };
       $("childPillBtn").onclick = () => openChildModal(false);
 
-      // Hold Parents button for 1.5s to open Parent Corner
+      // Hold Parents button for 1.2s to open Parent Corner
       let holdTimer = null;
       const pBtn = $("parentsBtn");
       const startHold = () => {
@@ -1798,16 +3224,16 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
           $("parentModal").classList.add("open");
         }, 1200);
       };
-      const cancelHold = () => {
-        clearTimeout(holdTimer);
-        pBtn.textContent = "Parents";
-      };
+      const cancelHold = () => { clearTimeout(holdTimer); pBtn.textContent = "Parents"; };
       pBtn.addEventListener("pointerdown", startHold);
       pBtn.addEventListener("pointerup", cancelHold);
       pBtn.addEventListener("pointerleave", cancelHold);
       pBtn.addEventListener("pointercancel", cancelHold);
 
-      $("closeParentBtn").onclick = () => $("parentModal").classList.remove("open");
+      $("closeParentBtn").onclick = () => {
+        if (SleepLullabyEngine.isPreview) SleepLullabyEngine.stop(false);
+        $("parentModal").classList.remove("open");
+      };
       $("closeChildModalBtn").onclick = () => $("childModal").classList.remove("open");
 
       $("genderBoyBtn").onclick = () => {
@@ -1827,15 +3253,38 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
       $("saveChildBtn").onclick = () => {
         const name = $("childNameInput").value.trim();
         if (!name) { showToast("Please enter the child's name."); return; }
-        upsertProfile(name, modalGender);
+        ProfileManager.upsert(name, modalGender);
         $("childModal").classList.remove("open");
-        scanHostedAudio(true);
+        renderAll();
+        AudioEngine.scan(true);
         showToast(`Bedtime ready for ${name}!`);
       };
 
-      // Player Controls
-      $("closePlayerBtn").onclick = closePlayer;
-      $("wakeFromSleepBtn").onclick = closePlayer;
+      // Player Controls & Phase 2 Features
+      $("playerOverlay").addEventListener("pointerdown", () => BedtimePlayer.temporarilyBrighten(), { passive: true });
+
+      $("readAlongBox").addEventListener("wheel", () => { player.userScrollUntil = Date.now() + 4500; }, { passive: true });
+      $("readAlongBox").addEventListener("touchmove", () => { player.userScrollUntil = Date.now() + 4500; }, { passive: true });
+
+      $("closePlayerBtn").onclick = () => BedtimePlayer.requestClose();
+      $("keepListeningBtn").onclick = () => $("exitGuardModal").classList.remove("open");
+      $("confirmExitBtn").onclick = () => BedtimePlayer.forceClose();
+
+      $("wakeFromSleepBtn").onclick = () => BedtimePlayer.forceClose();
+      $("replayFromSleepBtn").onclick = () => BedtimePlayer.replayCurrentStory();
+      $("toggleSleepMusicBtn").onclick = () => SleepLullabyEngine.togglePauseOrStart();
+      $("stopSleepMusicBtn").onclick = () => {
+        SleepLullabyEngine.stop(false);
+        showToast("Sleep music stopped • Pure silence.");
+      };
+
+      $("muteBtn").onclick = () => BedtimePlayer.toggleMute();
+      $("volumeSlider").addEventListener("input", (e) => {
+        BedtimePlayer.setVolume(Number(e.target.value) / 100);
+      });
+      document.querySelectorAll(".st-pill").forEach(btn => {
+        btn.onclick = () => BedtimePlayer.setSleepTimer(Number(btn.dataset.st));
+      });
 
       $("pauseBreatheBtn").onclick = () => {
         player.paused = !player.paused;
@@ -1843,9 +3292,20 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
         if (player.paused) player.audio.pause();
         else if (player.audio.src) player.audio.play().catch(() => {});
       };
-      $("skipBreatheBtn").onclick = () => runStoryPhase(player.cancelToken);
+      $("skipBreatheBtn").onclick = () => BedtimePlayer.fadeTransition(player.cancelToken, () => BedtimePlayer.runStory(player.cancelToken));
+
+      $("retryStoryAudioBtn").onclick = () => BedtimePlayer.runStory(player.cancelToken);
+      $("useReadAlongFallbackBtn").onclick = () => BedtimePlayer.enterReadAlongFallback();
+      $("finishReadAlongBtn").onclick = () => {
+        if (player.story) ProfileManager.markStoryComplete(player.story.id);
+        BedtimePlayer.enterQuietSleep("Story complete • Sweet dreams");
+      };
 
       $("playPauseStoryBtn").onclick = () => {
+        if (!$("storyAudioFallbackCard").classList.contains("hidden")) {
+          BedtimePlayer.runStory(player.cancelToken);
+          return;
+        }
         if (player.audio.paused) {
           player.paused = false;
           player.audio.play().catch(() => {});
@@ -1864,18 +3324,29 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
           player.audio.currentTime = Math.min(player.audio.duration - 1, (player.audio.currentTime || 0) + 15);
         }
       };
+      $("replayStoryBtn").onclick = () => BedtimePlayer.replayCurrentStory();
+
       $("storyProgressBar").onclick = (e) => {
         if (!player.audio.duration) return;
         const rect = e.currentTarget.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
         player.audio.currentTime = ratio * player.audio.duration;
+        BedtimePlayer.syncReadAlongHighlight(player.audio.currentTime, player.audio.duration, true);
       };
       $("toggleReadAlongBtn").onclick = () => {
-        state.settings.readAlong = !state.settings.readAlong;
-        saveState();
-        $("readAlongBox").classList.toggle("hidden", !state.settings.readAlong);
+        const prof = ProfileManager.getActive();
+        if (prof) {
+          prof.readAlong = !prof.readAlong;
+          StorageManager.save();
+          $("readAlongBox").classList.toggle("hidden", !prof.readAlong);
+          if (prof.readAlong && player.audio.duration) {
+            BedtimePlayer.syncReadAlongHighlight(player.audio.currentTime, player.audio.duration, true);
+          }
+        } else {
+          $("readAlongBox").classList.toggle("hidden");
+        }
       };
-      $("skipToAffirmBtn").onclick = () => runAffirmationPhase(player.cancelToken);
+      $("skipToAffirmBtn").onclick = () => BedtimePlayer.fadeTransition(player.cancelToken, () => BedtimePlayer.runAffirmations(player.cancelToken));
 
       $("pauseAffirmBtn").onclick = () => {
         player.paused = !player.paused;
@@ -1883,76 +3354,110 @@ const MOONBEAM_DATA = {"version": "2.0", "ageGroup": "7-10", "targetTotalStories
         if (player.paused) player.audio.pause();
         else if (player.audio.src) player.audio.play().catch(() => {});
       };
-      $("skipToGoodnightBtn").onclick = () => runGoodnightPhase(player.cancelToken);
+      $("skipToGoodnightBtn").onclick = () => BedtimePlayer.fadeTransition(player.cancelToken, () => BedtimePlayer.runGoodnight(player.cancelToken));
 
       // Parent Corner Actions
-      $("rescanAudioBtn").onclick = () => scanHostedAudio(false);
-      $("cacheOfflineBtn").onclick = cacheAllHostedAudio;
+      $("rescanAudioBtn").onclick = () => AudioEngine.scan(false);
+      $("cacheOfflineBtn").onclick = () => AudioEngine.downloadPack(null);
+      $("retryFailedDownloadsBtn").onclick = () => AudioEngine.downloadPack(state.hosted.failedDownloads);
+      $("clearAudioCacheBtn").onclick = () => AudioEngine.clearOfflineAudio();
+
       $("saveGeminiKeyBtn").onclick = () => {
         state.settings.geminiKey = $("geminiKeyInput").value.trim();
-        saveState();
+        StorageManager.save();
         renderAll();
-        showToast(state.settings.geminiKey ? "Gemini studio key saved on this device." : "Gemini key cleared.");
+        showToast(state.settings.geminiKey ? "Personal Gemini key saved on this device." : "Gemini key cleared.");
       };
       $("clearGeminiCacheBtn").onclick = async () => {
-        await idbClear();
+        await StorageManager.idbClear(IDB_CLIPS_STORE);
         showToast("Cleared cached guest studio voice clips.");
       };
-      $("optReadAlong").onchange = (e) => { state.settings.readAlong = e.target.checked; saveState(); };
-      $("optAutoDim").onchange = (e) => { state.settings.autoDim = e.target.checked; saveState(); };
+      $("optReadAlong").onchange = (e) => {
+        const prof = ProfileManager.getActive();
+        if (prof) { prof.readAlong = e.target.checked; StorageManager.save(); }
+      };
+      $("optAutoDim").onchange = (e) => {
+        state.settings.autoDim = e.target.checked;
+        StorageManager.save();
+        BedtimePlayer.refreshDimLayer();
+      };
+      $("optSleepMusic").onchange = (e) => {
+        state.settings.sleepMusic = e.target.checked;
+        StorageManager.save();
+        renderAll();
+      };
+      $("previewSleepMusicBtn").onclick = () => SleepLullabyEngine.togglePreview();
       $("resetProgressBtn").onclick = () => {
-        const prof = getActiveProfile();
+        const prof = ProfileManager.getActive();
         if (!prof) return;
         prof.litStars = [];
         prof.nextIndex = 0;
         prof.lastAffirmIds = [];
-        saveState();
+        const first = StoryEngine.getAll()[0];
+        if (first) prof.selectedStoryId = first.id;
+        StorageManager.save();
         renderAll();
-        showToast(`Reset progress for ${prof.name}.`);
+        showToast(`Reset stars for ${prof.name}.`);
       };
       $("exportManifestBtn").onclick = () => {
         const mf = {
-          name: "Moonbeam Tales",
-          short_name: "Moonbeam",
-          start_url: "./index.html",
-          display: "standalone",
-          background_color: "#000000",
-          theme_color: "#000000"
+          id: "./", name: "Moonbeam Tales", short_name: "Moonbeam",
+          start_url: "./index.html", scope: "./", display: "standalone",
+          background_color: "#000000", theme_color: "#000000"
         };
         downloadTextFile("manifest.json", JSON.stringify(mf, null, 2), "application/json");
       };
       $("exportSwBtn").onclick = () => {
-        const sw = `const CACHE = '${CACHE_NAME}';
-self.addEventListener('install', e => { self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
-      if (res.ok && e.request.url.startsWith(self.location.origin)) {
-        const clone = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, clone));
-      }
-      return res;
-    }))
-  );
-});`;
-        downloadTextFile("sw.js", sw, "application/javascript");
+        fetch("./sw.js").then(r => r.ok ? r.text() : "").then(txt => {
+          if (txt) downloadTextFile("sw.js", txt, "application/javascript");
+          else showToast("Use sw.js from your Moonbeam V2 folder.");
+        }).catch(() => showToast("Use sw.js from your Moonbeam V2 folder."));
       };
     }
 
-    // ---------- Boot ----------
+    // =========================================================================
+    // 10. APP CORE BOOT
+    // =========================================================================
+    async function registerServiceWorker() {
+      if (!("serviceWorker" in navigator) || location.protocol === "file:") {
+        state.hosted.swStatus = location.protocol === "file:" ? "Requires HTTPS" : "Unsupported";
+        return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.register("./sw.js");
+        state.hosted.swStatus = reg.active ? "Active (Offline Ready)" : "Installing…";
+        reg.addEventListener("updatefound", () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", () => {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) {
+              showToast("Moonbeam Tales updated! Reopen or reload anytime for the latest version.", 4500);
+            } else if (nw.state === "activated") {
+              state.hosted.swStatus = "Active (Offline Ready)";
+              renderAll();
+            }
+          });
+        });
+      } catch {
+        state.hosted.swStatus = "Unavailable";
+      }
+    }
+
     async function boot() {
-      loadState();
+      await StorageManager.load();
       wireEvents();
-      if ("serviceWorker" in navigator && location.protocol !== "file:") {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
+      BedtimePlayer.applyVolumeUI();
       renderAll();
-      if (state.profiles.length === 0) {
-        openChildModal(true);
-      }
-      await scanHostedAudio(true);
+
+      setTimeout(() => {
+        hideBootSplash();
+        if (state.profiles.length === 0) {
+          openChildModal(true);
+        }
+      }, 420);
+
+      await registerServiceWorker();
+      await AudioEngine.scan(true);
     }
 
     boot();
